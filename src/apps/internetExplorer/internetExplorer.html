@@ -42,7 +42,7 @@
                     <button class="addrBtn" id="goBtn" aria-label="Search">
                         <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4"/><path d="M9.5 9.5l4 4"/></svg>
                     </button>
-                    <button class="addrBtn dropBtn" aria-label="Show suggestions">
+                    <button class="addrBtn dropBtn" id="historyBtn" aria-label="Show history">
                         <svg viewBox="0 0 8 8"><path class="solid" d="M1 3h6L4 6z"/></svg>
                     </button>
                     <button class="addrBtn" id="refreshBtn" aria-label="Refresh">
@@ -65,10 +65,10 @@
                     <button class="toolBtn" id="homeBtn" aria-label="Home">
                         <svg viewBox="0 0 18 18"><path d="M9 2.2 1.4 9h2.4v6.6h4v-4.4h2.4v4.4h4V9h2.4z"/></svg>
                     </button>
-                    <button class="toolBtn" aria-label="Favorites">
+                    <button class="toolBtn" id="favoritesBtn" aria-label="Favorites">
                         <svg viewBox="0 0 18 18"><path d="M9 1.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L9 13.3l-4.6 2.5.9-5.2L1.5 7l5.2-.7z"/></svg>
                     </button>
-                    <button class="toolBtn" aria-label="Tools">
+                    <button class="toolBtn" id="toolsBtn" aria-label="Tools">
                         <svg viewBox="0 0 18 18">
                             <defs>
                                 <mask id="gearHole">
@@ -94,6 +94,60 @@
 
             <!-- page area: each tab gets its own iframe in here -->
             <div class="ieViewport" id="viewport"></div>
+
+            <!-- address bar history dropdown -->
+            <div class="popup historyPopup" id="historyPopup" hidden></div>
+
+            <!-- Favorites (star) panel -->
+            <div class="popup favoritesPopup" id="favoritesPopup" hidden>
+                <div class="favHeader">
+                    <button class="favAdd" disabled>Add to favorites</button>
+                </div>
+                <div class="favTab">Favorites</div>
+                <div class="favList" id="favList"></div>
+            </div>
+
+            <!-- Tools (gear) menu -->
+            <div class="popup toolsMenu" id="toolsMenu" hidden>
+                <button class="menuItem" disabled>Print</button>
+                <button class="menuItem" disabled>File</button>
+                <button class="menuItem" disabled>Zoom (100%)</button>
+                <button class="menuItem" disabled>Safety</button>
+                <div class="menuSep"></div>
+                <button class="menuItem" disabled>View downloads</button>
+                <button class="menuItem" disabled>Manage add-ons</button>
+                <button class="menuItem" disabled>F12 Developer Tools</button>
+                <div class="menuSep"></div>
+                <button class="menuItem" disabled>Internet options</button>
+                <button class="menuItem" id="aboutItem">About Internet Explorer</button>
+            </div>
+
+            <!-- About Internet Explorer dialog -->
+            <div class="dialogOverlay" id="aboutDialog" hidden>
+                <div class="dialog" role="dialog" aria-labelledby="aboutTitle">
+                    <div class="dialogTitleBar" id="aboutTitle">
+                        About Internet Explorer
+                        <button class="dialogX" id="aboutX" aria-label="Close">
+                            <svg viewBox="0 0 10 10"><path d="M2 2 8 8 M8 2 2 8"/></svg>
+                        </button>
+                    </div>
+                    <div class="dialogBody">
+                        <div class="aboutBrand">
+                            <img src="/icons/IE.png" alt="">
+                            <div class="aboutName">Internet<br>Explorer <span>11</span></div>
+                        </div>
+                        <div class="aboutInfo">
+                            <div>Version: 11.0 (thesupersupersigma.com edition)</div>
+                            <div>Runs inside a Windows 7 recreation made from scratch</div>
+                            <div class="aboutCheck"><span class="checkbox checked"></span>Install new versions automatically</div>
+                            <div class="aboutNote">Internet Explorer is a trademark of Microsoft. This is a fan recreation, not the real thing.</div>
+                        </div>
+                        <div class="dialogButtons">
+                            <button class="pushBtn" id="aboutClose">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- copied for each new tab -->
             <template id="tabTemplate">

@@ -1,5 +1,6 @@
 // window frame behavior (caption buttons, dragging, resizing) shared by every app
 import { sendToDesktop } from "../shared/window.js";
+import { PROFILE, PROJECTS, SITES } from "../../data/site.js";
 
 // =====================================================================
 // Settings
@@ -125,6 +126,7 @@ function navigate(tab, url) {
     tab.history = tab.history.slice(0, tab.index + 1);
     tab.history.push(url);
     tab.index = tab.history.length - 1;
+    rememberVisit(url);
     load(tab);
 }
 
@@ -220,6 +222,134 @@ newTabBtn.addEventListener("click", () => {
     addrInput.value = "";
     addrInput.focus();
 });
+
+// =====================================================================
+// Popups: address history, Favorites, Tools menu
+// =====================================================================
+
+const historyPopup = $("historyPopup");
+const favoritesPopup = $("favoritesPopup");
+const toolsMenu = $("toolsMenu");
+const popups = [historyPopup, favoritesPopup, toolsMenu];
+const HISTORY_KEY = "ieHistory";
+
+function closePopups() {
+    popups.forEach((p) => { p.hidden = true; });
+}
+
+// open a popup under a button (right-aligned for the star and gear, like IE)
+function togglePopup(popup, button, alignRight) {
+    const wasOpen = !popup.hidden;
+    closePopups();
+    if (wasOpen) return;
+    popup.hidden = false;
+    const b = button.getBoundingClientRect();
+    popup.style.top = b.bottom + 2 + "px";
+    if (alignRight) {
+        popup.style.left = "auto";
+        popup.style.right = Math.max(4, window.innerWidth - b.right) + "px";
+    } else {
+        popup.style.right = "auto";
+        popup.style.left = b.left + "px";
+    }
+}
+
+function linkRow(iconSrc, name, url) {
+    const row = document.createElement("button");
+    row.className = "linkRow";
+    const img = document.createElement("img");
+    img.src = iconSrc;
+    img.alt = "";
+    const text = document.createElement("span");
+    text.textContent = name;
+    row.append(img, text);
+    row.title = url;
+    row.addEventListener("click", () => {
+        closePopups();
+        if (activeTab) navigate(activeTab, url);
+    });
+    return row;
+}
+
+// ----- address bar history (remembered in this browser) -----
+
+function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; }
+}
+
+function rememberVisit(url) {
+    const list = [url, ...loadHistory().filter((u) => u !== url)].slice(0, 12);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch { /* storage blocked */ }
+}
+
+const addressBar = document.querySelector(".addressBar");
+
+$("historyBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    historyPopup.replaceChildren();
+    const list = loadHistory();
+    const head = document.createElement("div");
+    head.className = "popupHead";
+    head.textContent = "History";
+    historyPopup.appendChild(head);
+    if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "popupEmpty";
+        empty.textContent = "No history yet";
+        historyPopup.appendChild(empty);
+    }
+    list.forEach((url) => historyPopup.appendChild(linkRow("/icons/website.svg", url.replace(/^https?:\/\//, ""), url)));
+    historyPopup.style.width = addressBar.offsetWidth + "px";
+    togglePopup(historyPopup, addressBar, false);
+});
+
+// ----- Favorites: my sites and projects -----
+
+const favList = $("favList");
+favList.appendChild(linkRow("/icons/IE.png", "thesupersupersigma on GitHub", PROFILE.github));
+SITES.forEach((s) => favList.appendChild(linkRow("/icons/website.svg", s.description, s.url)));
+PROJECTS.filter((p) => p.featured).forEach((p) => {
+    const site = p.links.find((l) => !/github/i.test(l.label));
+    if (site && !SITES.some((s) => s.url.replace(/\/$/, "") === site.url.replace(/\/$/, ""))) {
+        favList.appendChild(linkRow("/icons/website.svg", p.name, site.url));
+    }
+});
+
+$("favoritesBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    togglePopup(favoritesPopup, event.currentTarget, true);
+});
+
+// ----- Tools menu + About dialog -----
+
+const aboutDialog = $("aboutDialog");
+
+$("toolsBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    togglePopup(toolsMenu, event.currentTarget, true);
+});
+
+$("aboutItem").addEventListener("click", () => {
+    closePopups();
+    aboutDialog.hidden = false;
+    $("aboutClose").focus();
+});
+
+const closeAbout = () => { aboutDialog.hidden = true; };
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutX").addEventListener("click", closeAbout);
+
+// click outside a popup, or press Esc, to close it
+document.addEventListener("click", (event) => {
+    if (!popups.some((p) => p.contains(event.target))) closePopups();
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closePopups();
+        closeAbout();
+    }
+});
+for (const p of popups) p.addEventListener("click", (event) => event.stopPropagation());
 
 // =====================================================================
 // Start

@@ -43,7 +43,7 @@
                 </button>
                 <nav class="breadcrumb" id="breadcrumb"></nav>
                 <div class="modeTabs">
-                    <button class="modeTab">Play</button>
+                    <button class="modeTab" id="playTab">Play</button>
                     <button class="modeTab">Burn</button>
                     <button class="modeTab">Sync</button>
                 </div>
@@ -153,6 +153,28 @@
                             <img id="pictureImg" alt="">
                         </div>
                     </section>
+
+                    <!-- list pane: opened with the Play tab, shows what's queued -->
+                    <aside class="listPane" id="listPane" hidden>
+                        <div class="listPaneBar">
+                            <button class="listPaneBtn" id="clearListBtn">Clear list</button>
+                        </div>
+                        <div class="listPaneTitle">Unsaved list</div>
+                        <div class="queueList" id="queueList"></div>
+                        <div class="listPaneFoot" id="queueCount"></div>
+                    </aside>
+
+                    <!-- Now Playing: big album art over the library -->
+                    <div class="nowPlayingView" id="nowPlayingView" hidden>
+                        <div class="npBackdrop" id="npBackdrop"></div>
+                        <div class="npContent">
+                            <div class="npVideo" id="npVideo"></div>
+                            <img class="npCover" id="npCover" alt="">
+                            <div class="npTitle" id="npTitle"></div>
+                            <div class="npSub" id="npSub"></div>
+                        </div>
+                        <button class="npBack" id="npBack">Switch to Library</button>
+                    </div>
                 </div>
 
                 <!-- Seek bar -->
@@ -212,7 +234,7 @@
                         </div>
                     </div>
 
-                    <button class="nowPlayingSwitch" aria-label="Switch to Now Playing">
+                    <button class="nowPlayingSwitch" id="nowPlayingSwitch" aria-label="Switch to Now Playing">
                         <svg viewBox="0 0 16 16"><path d="M1.5 1.5h5v5h-5z M9.5 1.5h5v5h-5z M1.5 9.5h5v5h-5z M9.5 9.5h5v5h-5z"/></svg>
                     </button>
                 </div>

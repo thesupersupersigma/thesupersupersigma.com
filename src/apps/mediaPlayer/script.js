@@ -290,6 +290,7 @@ function makeRow(item, list, index) {
 
 // groups = [{ header, blocks: [{ cover, lines, showAlbum, items }] }]
 function renderGroups(groups) {
+    groups = applySort(groups);
     listArea.replaceChildren();
     rowOf.clear();
     selectedRow = null;
@@ -590,6 +591,8 @@ function markPlayingRow() {
     document.querySelectorAll(".trackRow.playing").forEach((r) => r.classList.remove("playing"));
     const item = queue[queueIndex];
     if (item) rowOf.get(item)?.classList.add("playing");
+    renderQueue();
+    updateNowPlaying();
 }
 
 function stop() {
@@ -776,6 +779,134 @@ function closeOverlays() {
 
 pictureViewer.addEventListener("click", closeOverlays);
 $("stageClose").addEventListener("click", closeOverlays);   // video keeps playing, like WMP
+
+// =====================================================================
+// Sorting by column (click a column header; click again to reverse)
+// =====================================================================
+
+let sortKey = null;
+let sortDir = 1;
+
+// which header sorts by what (null = that column can't be sorted)
+const HEADER_KEYS = ["album", "number", "title", "duration", null, "artist", null, "size", null];
+const SORTERS = {
+    number: (i) => i.number ?? Infinity,
+    title: (i) => i.title.toLowerCase(),
+    duration: (i) => i.duration ?? Infinity,
+    artist: (i) => (i.artist || "").toLowerCase(),
+    size: (i) => i.size ?? Infinity,
+};
+
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const compareText = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+
+function applySort(groups) {
+    if (!sortKey) return groups;
+    if (sortKey === "album") {
+        // album: reorder the groups and the albums inside them
+        return [...groups]
+            .sort((a, b) => compareText(a.header, b.header) * sortDir)
+            .map((g) => ({ ...g, blocks: [...g.blocks].sort((a, b) => compareText(a.lines?.[0] || "", b.lines?.[0] || "") * sortDir) }));
+    }
+    // anything else: reorder the tracks inside each album
+    const key = SORTERS[sortKey];
+    return groups.map((g) => ({
+        ...g,
+        blocks: g.blocks.map((b) => ({ ...b, items: [...b.items].sort((x, y) => compare(key(x), key(y)) * sortDir) })),
+    }));
+}
+
+document.querySelectorAll(".colHead").forEach((head, i) => {
+    const key = HEADER_KEYS[i];
+    if (!key) return;
+    head.classList.add("sortable");
+    head.addEventListener("click", () => {
+        if (sortKey === key) sortDir = -sortDir;
+        else { sortKey = key; sortDir = 1; }
+        document.querySelectorAll(".colHead").forEach((h) => h.classList.remove("sortAsc", "sortDesc"));
+        head.classList.add(sortDir === 1 ? "sortAsc" : "sortDesc");
+        if (current) show(current);
+    });
+});
+
+// =====================================================================
+// List pane (Play tab): what's queued up
+// =====================================================================
+
+const listPane = $("listPane");
+const queueList = $("queueList");
+const playTab = $("playTab");
+
+function renderQueue() {
+    if (listPane.hidden) return;
+    queueList.replaceChildren();
+    if (!queue.length) queueList.append(el("div", "queueEmpty", "Double-click a song or video to start a list."));
+    queue.forEach((item, i) => {
+        const row = el("button", "queueItem" + (i === queueIndex ? " current" : ""));
+        row.append(el("span", "qTitle", item.title), el("span", "qLen", formatTime(item.duration)));
+        row.title = item.artist ? `${item.title} - ${item.artist}` : item.title;
+        row.addEventListener("dblclick", () => {
+            queueIndex = i;
+            startCurrent();
+        });
+        queueList.append(row);
+    });
+    $("queueCount").textContent = `${queue.length} item${queue.length === 1 ? "" : "s"}`;
+    queueList.querySelector(".current")?.scrollIntoView({ block: "nearest" });
+}
+
+playTab.addEventListener("click", () => {
+    listPane.hidden = !listPane.hidden;
+    playTab.classList.toggle("active", !listPane.hidden);
+    renderQueue();
+});
+
+$("clearListBtn").addEventListener("click", () => {
+    stop();
+    player.removeAttribute("src");
+    player.load();
+    queue = [];
+    queueIndex = -1;
+    nowText.textContent = "";
+    nowThumb.src = "/icons/mediaPlayer.png";
+    timeText.textContent = "00:00";
+    showPosition(0);
+    markPlayingRow();
+});
+
+// =====================================================================
+// Now Playing view (button at the bottom right)
+// =====================================================================
+
+const nowPlayingView = $("nowPlayingView");
+const nowPlayingSwitch = $("nowPlayingSwitch");
+
+function updateNowPlaying() {
+    const item = queue[queueIndex];
+    const isVid = item?.kind === "video";
+
+    // a video plays inside Now Playing while it's open, otherwise in the library's video stage
+    if (!nowPlayingView.hidden && isVid) $("npVideo").append(player);
+    else if (player.parentElement !== videoStage) videoStage.prepend(player);
+    nowPlayingView.classList.toggle("showingVideo", !nowPlayingView.hidden && isVid);
+
+    if (nowPlayingView.hidden) return;
+    const cover = item?.cover || "/icons/mediaPlayer.png";
+    $("npCover").src = cover;
+    $("npBackdrop").style.backgroundImage = item?.cover ? `url("${item.cover}")` : "none";
+    $("npTitle").textContent = item ? item.title : "Nothing is playing";
+    $("npSub").textContent = item ? [item.artist, item.album].filter(Boolean).join(" · ") : "Double-click a song in the library to play it.";
+}
+
+function setNowPlaying(open) {
+    nowPlayingView.hidden = !open;
+    nowPlayingSwitch.classList.toggle("active", open);
+    nowPlayingSwitch.setAttribute("aria-label", open ? "Switch to Library" : "Switch to Now Playing");
+    updateNowPlaying();
+}
+
+nowPlayingSwitch.addEventListener("click", () => setNowPlaying(nowPlayingView.hidden));
+$("npBack").addEventListener("click", () => setNowPlaying(false));
 
 // =====================================================================
 // Start
