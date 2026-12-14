@@ -42,37 +42,124 @@ a:visited {
     display: block;
 }
 
+/* Win7 taskbar glass, in CSS (sampled from the old taskbar.png):
+   a ~13% dark tint, faint diagonal streaks, and a bright 1px line on top.
+   The blue comes from the wallpaper showing through the blur. */
 .taskbar {
-    width: 100%;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
     height: 50px;
     z-index: 1000;
-    bottom: 0px;
-    position: fixed;
-    background-image: url(/taskbar/taskbar.png);
-    background-repeat: no-repeat;  
-    background-position: center;
+    display: flex;
+    align-items: stretch;
+    background:
+      /* bright top edge, then a softer second line */
+      linear-gradient(to bottom,
+        rgba(234, 235, 236, 0.64) 0, rgba(234, 235, 236, 0.64) 1px,
+        rgba(182, 183, 184, 0.3) 1px, rgba(182, 183, 184, 0.3) 2px,
+        transparent 2px),
+      /* faint diagonal streaks */
+      repeating-linear-gradient(115deg,
+        rgba(96, 96, 96, 0) 0px, rgba(96, 96, 96, 0) 120px,
+        rgba(96, 96, 96, 0.1) 160px, rgba(96, 96, 96, 0) 210px,
+        rgba(96, 96, 96, 0) 330px),
+      rgba(6, 6, 6, 0.13);
+    -webkit-backdrop-filter: blur(6px) saturate(1.4);
+    backdrop-filter: blur(6px) saturate(1.4);
+}
+
+/* start orb: glows on hover, dims when pressed */
+#startMenuButton {
+    flex: none;
+    position: relative;
+    width: 70px;
+    height: 100%;
+    padding: 2px 0 0;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+#startMenuButton img {
+    width: 51px;
+    height: 48px;
+    pointer-events: none;
+    user-select: none;
+    transition: filter 0.15s;
+}
+
+#startMenuButton:hover img {
+    filter: brightness(1.18) drop-shadow(0 0 6px rgba(120, 200, 255, 0.85));
+}
+
+#startMenuButton:active img {
+    filter: brightness(0.9);
+}
+
+/* notification area: just the clock */
+.tray {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 9px;
+    box-sizing: border-box;
+    font: 15px/1.25 "Segoe UI", Tahoma, sans-serif;   /* Win7's clock at 125% */
+    color: #fff;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.6), 0 1px 1px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: default;
+    user-select: none;
+}
+
+.clock:hover {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* the thin strip at the far right that shows the desktop */
+.showDesktop {
+    flex: none;
+    width: 19px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-left: 1px solid rgba(0, 0, 0, 0.45);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.35);
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+    cursor: default;
+}
+
+.showDesktop:hover {
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.15));
+}
+
+.showDesktop:active {
+    background: rgba(255, 255, 255, 0.08);
 }
 
 /* row of taskbar app buttons: add a button to the HTML and it lines up automatically */
 .buttons {
-    position: fixed;
-    bottom: 1px;
-    left: 79px;           /* first slot, centered on the IE icon baked into taskbar.png */
+    align-self: flex-end;
     height: 48px;
+    margin: 0 0 1px 9px;  /* 70px orb + 9px = first slot starts at 79px, like before */
     display: flex;
     gap: 3px;             /* button width + gap = 75px step, matches Win7 at a 50px taskbar */
-}
-
-/* Buttons */
-
-#startMenuButton {
-    left: 0px;
-    position: fixed;
-    background-color: rgb(192, 33, 33, 0); /* Change alpha to like 0.3 */
-    width: 70px;
-    height: 100%;
-    border: none;
-    cursor: pointer;
 }
 
 /* ---------- Taskbar app buttons (Win7 style) ---------- */
@@ -596,4 +683,129 @@ img.appIcon {
 .desktopIcon:focus-visible {
     outline: 1px dotted rgba(255, 255, 255, 0.8);
     outline-offset: -3px;
+}
+
+/* ---------- Start menu: clickable profile picture + search results ---------- */
+
+button.userPfpFrame {
+    border: none;
+    cursor: pointer;
+}
+
+button.userPfpFrame:hover {
+    filter: brightness(1.08);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+      0 0 10px rgba(140, 210, 255, 0.8);
+}
+
+.appList[hidden] {
+    display: none;
+}
+
+/* "Programs (2)" style group headers in search results */
+.resultHeader {
+    margin: 6px 6px 2px;
+    padding-bottom: 2px;
+    font: 13px "Segoe UI", Tahoma, sans-serif;
+    color: #1e395b;
+    border-bottom: 1px solid #dfe6ee;
+}
+
+.noResults {
+    padding: 16px 10px;
+    font: 13px "Segoe UI", Tahoma, sans-serif;
+    color: #6d6d6d;
+}
+
+/* ---------- Aero Snap preview ---------- */
+
+.snapPreview {
+    position: fixed;
+    z-index: 995;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(200, 225, 255, 0.18));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 20px rgba(255, 255, 255, 0.35);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.15s, transform 0.15s;
+}
+
+.snapPreview.visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- Desktop right-click menu (Win7 style) ---------- */
+
+.contextMenu {
+    position: fixed;
+    z-index: 1100;
+    min-width: 200px;
+    padding: 2px;
+    font: 12px "Segoe UI", Tahoma, sans-serif;
+    background:
+      linear-gradient(to right, #f1f1f1 0, #f1f1f1 26px, #e2e3e3 26px, #e2e3e3 27px, #ffffff 27px, #ffffff 28px, #f0f0f0 28px);
+    border: 1px solid #979797;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.contextMenu[hidden] {
+    display: none;
+}
+
+.contextItem {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 22px;
+    padding: 0 24px 0 32px;
+    font: inherit;
+    color: #000;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: default;
+}
+
+.contextItem.bold {
+    font-weight: 600;
+}
+
+.contextItem:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #f2f7fd, #dbeafc);
+    border-color: #aecff7;
+}
+
+.contextItem:disabled {
+    color: #8d8d8d;
+}
+
+/* little arrow for items that would open a submenu */
+.contextItem.hasSub::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    top: 7px;
+    border: 4px solid transparent;
+    border-left: 4px solid currentColor;
+}
+
+.contextSep {
+    height: 1px;
+    margin: 3px 2px 3px 30px;
+    background: #e0e0e0;
+    box-shadow: 0 1px 0 #fff;
+}
+
+/* Refresh: icons blink for a moment */
+.desktopIcons.refreshing .desktopIcon {
+    visibility: hidden;
 }

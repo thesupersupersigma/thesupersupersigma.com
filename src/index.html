@@ -3,6 +3,17 @@
 <head>
     <link rel="stylesheet" href="./styles.css">
     <title>thesupersupersigma.com</title>
+    <script>
+        // phones get the Windows Phone 7 version at /m/, unless they chose "desktop site"
+        (function () {
+            try {
+                var wantsDesktop = localStorage.getItem("preferDesktop") === "1";
+                var isPhone = window.matchMedia("(pointer: coarse)").matches &&
+                              Math.min(screen.width, screen.height) < 600;
+                if (isPhone && !wantsDesktop) location.replace("/m/");
+            } catch (e) { /* storage blocked: just show the desktop */ }
+        })();
+    </script>
     <script type="module" src="./TSSS.js"></script>
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -20,6 +31,14 @@
         <!-- Desktop Apps: snap to a grid like Win7 (drag to move, double-click to open).
              data-app must match a name in the apps list in script.js. -->
         <div class="desktopIcons" id="desktopIcons">
+            <button class="desktopIcon" data-app="projects">
+                <img src="/icons/folder-projects.png" alt="" draggable="false">
+                <span class="desktopLabel">Projects</span>
+            </button>
+            <button class="desktopIcon" data-app="aboutMe">
+                <img src="/icons/notepad.png" alt="" draggable="false">
+                <span class="desktopLabel">About Me.txt</span>
+            </button>
             <button class="desktopIcon internetExplorerDesktopButton" data-app="internetExplorer">
                 <img src="/icons/IE.png" alt="" draggable="false">
                 <span class="desktopLabel">Internet Explorer</span>
@@ -29,19 +48,31 @@
                 <span class="desktopLabel">Windows Media Player</span>
             </button>
         </div>
+        <!-- Taskbar: drawn in CSS so it stretches to any window size -->
         <div class="taskbar">
+            <button id="startMenuButton" aria-label="Start"><img src="/taskbar/orb.png" alt="" draggable="false"></button>
             <div class="buttons">
-                <button id="startMenuButton"></button>
-                <button id="internetExplorerButton" class="taskbarApp"></button>
-                <button id="mediaPlayerButton" class="taskbarApp"><img src="/icons/mediaPlayer.png" class="taskbarIcon" alt="mediaPlayer Icon"></button>
+                <button id="internetExplorerButton" class="taskbarApp" aria-label="Internet Explorer"><img src="/icons/IE.png" class="taskbarIcon" alt=""></button>
+                <button id="mediaPlayerButton" class="taskbarApp" aria-label="Windows Media Player"><img src="/icons/mediaPlayer.png" class="taskbarIcon" alt=""></button>
             </div>
+            <div class="tray">
+                <div class="clock" id="clock">
+                    <span id="clockTime"></span>
+                    <span id="clockDate"></span>
+                </div>
+            </div>
+            <button class="showDesktop" id="showDesktop" aria-label="Show desktop"></button>
         </div>
         <div id="startMenu">
             <div class="appPanel">
-                <ul class="appList">
-                    <!-- placeholder apps: change --c for the icon color -->
+                <!-- search results replace this list while you type in the search box -->
+                <ul class="appList searchResults" id="searchResults" hidden></ul>
+                <ul class="appList" id="appList">
                     <li><button class="appItem" id="startInternetExplorer"><img class="appIcon" src="/icons/IE.png" alt="internetExplorer icon"><span class="appName">Internet Explorer</span></button></li>
                     <li><button class="appItem" id="startMediaPlayer"><img class="appIcon" src="/icons/mediaPlayer.png" alt="mediaPlayer icon"><span class="appName">Windows Media Player</span></button></li>
+                    <li><button class="appItem" id="startProjects"><img class="appIcon" src="/icons/folder-projects.png" alt=""><span class="appName">Projects</span></button></li>
+                    <li><button class="appItem" id="startAboutMe"><img class="appIcon" src="/icons/notepad.png" alt=""><span class="appName">About Me</span></button></li>
+                    <li><button class="appItem" id="startCmd"><img class="appIcon" src="/icons/cmd.svg" alt=""><span class="appName">Command Prompt</span></button></li>
                     <!-- <li><button class="appItem" style="--c: #f1c40f"><span class="appIcon"></span><span class="appName">App 3</span></button></li>
                     <li><button class="appItem" style="--c: #2ecc71"><span class="appIcon"></span><span class="appName">App 4</span></button></li>
                     <li><button class="appItem" style="--c: #1abc9c"><span class="appIcon"></span><span class="appName">App 5</span></button></li>
@@ -53,7 +84,7 @@
                 </ul>
                 <div class="startSearchBar">
                     <div class="searchBox">
-                        <input type="text" placeholder="Search programs and files" aria-label="Search programs and files">
+                        <input type="text" id="startSearch" placeholder="Search programs and files" aria-label="Search programs and files" autocomplete="off" spellcheck="false">
                         <svg class="searchIcon" viewBox="0 0 16 16" aria-hidden="true">
                             <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
                             <line x1="9.8" y1="9.8" x2="14" y2="14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
@@ -62,20 +93,19 @@
                 </div>
             </div>
             <!-- Right: profile pic + glass links -->
-            <div class="userPfpFrame"><img class="userPfp" src="/flower.png" alt="flower pfp"></div>
+            <!-- the profile picture opens About Me, like Win7 opening your account -->
+            <button class="userPfpFrame" data-open="aboutMe" aria-label="About Me"><img class="userPfp" src="/flower.png" alt=""></button>
+            <!-- data-open="appName" opens one of the desktop's apps instead of following the link -->
             <nav class="startRight">
-                <a class="rightItem" href="https://github.com/thesupersupersigma">thesupersupersigma</a>
-                <a class="rightItem" href="#">Documents</a>
-                <a class="rightItem" href="https://media.thesupersupersigma.com/kimBooty.gif">Pictures</a>
-                <a class="rightItem" href="#">Music</a>
+                <a class="rightItem" href="https://github.com/thesupersupersigma" target="_blank" rel="noopener noreferrer">thesupersupersigma</a>
+                <a class="rightItem" href="#" data-open="projects">Documents</a>
+                <a class="rightItem" href="https://media.thesupersupersigma.com/kimBooty.gif" target="_blank" rel="noopener noreferrer">Pictures</a>
+                <a class="rightItem" href="#" data-open="mediaPlayer">Music</a>
                 <div class="rightSep"></div>
-                <a class="rightItem" href="https://rustyac.com">Games</a>
-                <a class="rightItem" href="#">Computer</a>
+                <a class="rightItem" href="https://rustyac.com" target="_blank" rel="noopener noreferrer">Games</a>
+                <a class="rightItem" href="#" data-open="aboutMe">Computer</a>
                 <div class="rightSep"></div>
-                <a class="rightItem" href="#">Control Panel</a>
-                <a class="rightItem" href="#">Devices and Printers</a>
-                <a class="rightItem" href="#">Default Programs</a>
-                <a class="rightItem" href="mailto:thesupersupersigma.com">Help and Support</a>
+                <a class="rightItem" href="#" data-open="aboutMe">Help and Support</a>
             </nav>
             <button class="shutdownButton">Shut down</button>
         </div>

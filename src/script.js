@@ -1,3 +1,5 @@
+import { PROJECTS, SITES } from "./data/site.js";
+
 const startMenuButton = document.getElementById("startMenuButton");
 const startMenu = document.getElementById("startMenu");
 const internetExplorerButton = document.getElementById("internetExplorerButton");
@@ -14,7 +16,9 @@ startMenuButton.addEventListener("click", function () {
 // ----- App windows -----
 // Every app is its own page loaded into an iframe. The window frame (glass, caption
 // buttons) is drawn inside the app page; this code opens/closes/moves the iframes.
-// To add an app: add an entry here, a taskbar button, and its page in vite.config.mjs.
+// To add an app: add an entry here and its page in vite.config.mjs.
+// Apps with a "button" are pinned to the taskbar; apps without one get a taskbar
+// button while they're open (like Win7), using their "icon".
 
 const desktop = document.querySelector(".windows7");
 const TASKBAR_HEIGHT = 50;
@@ -38,6 +42,33 @@ const apps = {
         minW: 640,
         minH: 420,
     },
+    projects: {
+        title: "Projects",
+        url: "/apps/projects/projects.html",
+        icon: "/icons/folder-projects.png",
+        startItem: document.getElementById("startProjects"),
+        rect: { x: 170, y: 50, w: 900, h: 580 },
+        minW: 560,
+        minH: 360,
+    },
+    aboutMe: {
+        title: "About Me.txt - Notepad",
+        url: "/apps/notepad/notepad.html",
+        icon: "/icons/notepad.png",
+        startItem: document.getElementById("startAboutMe"),
+        rect: { x: 260, y: 90, w: 640, h: 480 },
+        minW: 320,
+        minH: 220,
+    },
+    cmd: {
+        title: "Command Prompt",
+        url: "/apps/cmd/cmd.html",
+        icon: "/icons/cmd.svg",
+        startItem: document.getElementById("startCmd"),
+        rect: { x: 220, y: 120, w: 760, h: 440 },
+        minW: 400,
+        minH: 220,
+    },
 };
 
 let topZ = 500;          // windows live between 500 and 999 (taskbar/start menu are 1000)
@@ -60,7 +91,7 @@ for (const [name, app] of Object.entries(apps)) {
     // tell the page whether it's maximized once it loads
     frame.addEventListener("load", () => sendState(name));
 
-    app.button.addEventListener("click", () => taskbarClick(name));
+    app.button?.addEventListener("click", () => taskbarClick(name));
     app.startItem?.addEventListener("click", () => {
         openApp(name);
         startMenu.classList.remove("visible");
@@ -104,11 +135,31 @@ function focusApp(name) {
     activeApp = name;
 }
 
-function openApp(name) {
+// apps that aren't pinned get a taskbar button only while they're open
+function addTaskbarButton(name) {
+    const app = apps[name];
+    if (app.button) return;
+    const button = document.createElement("button");
+    button.className = "taskbarApp";
+    button.setAttribute("aria-label", app.title);
+    const img = document.createElement("img");
+    img.src = app.icon;
+    img.className = "taskbarIcon";
+    img.alt = "";
+    button.appendChild(img);
+    button.addEventListener("click", () => taskbarClick(name));
+    document.querySelector(".taskbar .buttons").appendChild(button);
+    app.button = button;
+    app.temporaryButton = true;
+}
+
+// hash: optional "#something" for the app's page (e.g. "#rustyac" opens that project)
+function openApp(name, hash = "") {
     const app = apps[name];
     if (!app.open) {
-        app.frame.src = app.url;
+        app.frame.src = app.url + hash;
         app.open = true;
+        addTaskbarButton(name);
         app.button.classList.add("open");
     }
     app.frame.classList.add("visible");
@@ -127,7 +178,13 @@ function closeApp(name) {
     app.open = false;
     app.maximized = false;
     applyRect(app);
-    app.button.classList.remove("open");
+    if (app.temporaryButton) {
+        app.button.remove();
+        app.button = null;
+        app.temporaryButton = false;
+    } else {
+        app.button.classList.remove("open");
+    }
     if (activeApp === name) activeApp = null;
 }
 
@@ -168,6 +225,72 @@ function dragMove(dx, dy) {
     r.y = Math.max(0, Math.min(r.y, window.innerHeight - TASKBAR_HEIGHT - 30));
     app.rect = r;
     applyRect(app);
+
+    // Aero Snap: where the mouse is on the page = where the window is + where you grabbed it
+    if (dragging.mode === "move") {
+        const px = s.x + dragging.grabX + dx;
+        const py = s.y + dragging.grabY + dy;
+        dragging.snap = px <= 2 ? "left" : px >= window.innerWidth - 3 ? "right" : py <= 2 ? "top" : null;
+        showSnapPreview(dragging.snap);
+    }
+}
+
+// ----- Aero Snap -----
+// drag a window to the left/right edge to fill that half, to the top to maximize.
+// dragging a snapped window away puts it back to its old size.
+
+const snapPreview = document.createElement("div");
+snapPreview.className = "snapPreview";
+desktop.appendChild(snapPreview);
+
+function snapRect(side) {
+    const h = window.innerHeight - TASKBAR_HEIGHT;
+    const half = Math.round(window.innerWidth / 2);
+    if (side === "left") return { x: 0, y: 0, w: half, h };
+    if (side === "right") return { x: window.innerWidth - half, y: 0, w: half, h };
+    return { x: 0, y: 0, w: window.innerWidth, h };
+}
+
+function showSnapPreview(side) {
+    if (!side) {
+        snapPreview.classList.remove("visible");
+        return;
+    }
+    const r = snapRect(side);
+    Object.assign(snapPreview.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+    snapPreview.classList.add("visible");
+}
+
+function startDrag(data) {
+    const app = apps[data.app];
+    // un-snap: go back to the old size, keeping the same spot under the mouse
+    if (data.mode === "move" && app.snappedFrom) {
+        const old = app.snappedFrom;
+        const ratio = (data.grabX ?? 0) / app.rect.w;
+        app.rect = { x: app.rect.x + data.grabX - Math.round(old.w * ratio), y: app.rect.y, w: old.w, h: old.h };
+        data.grabX = Math.round(old.w * ratio);
+        app.snappedFrom = null;
+        applyRect(app);
+    }
+    dragging = {
+        name: data.app, mode: data.mode, edge: data.edge || "",
+        startRect: { ...app.rect }, grabX: data.grabX ?? 0, grabY: data.grabY ?? 0, snap: null,
+    };
+}
+
+function endWindowDrag() {
+    if (!dragging) return;
+    const app = apps[dragging.name];
+    if (dragging.snap === "top") {
+        app.rect = dragging.startRect;
+        toggleMaximize(dragging.name);
+    } else if (dragging.snap) {
+        app.snappedFrom = { ...dragging.startRect };
+        app.rect = snapRect(dragging.snap);
+        applyRect(app);
+    }
+    showSnapPreview(null);
+    dragging = null;
 }
 
 // messages from the app windows (their buttons and drag areas live inside the iframe)
@@ -178,6 +301,13 @@ window.addEventListener("message", function (event) {
 
     switch (data.action) {
         case "close": closeApp(data.app); break;
+        // one app asking to open another (e.g. typing "about" in Command Prompt)
+        case "openApp":
+            if (apps[data.target]) openApp(data.target);
+            break;
+        case "openProject":
+            openProject(data.id);
+            break;
         case "minimize": minimizeApp(data.app); break;
         case "maximize": toggleMaximize(data.app); break;
         case "focus":
@@ -185,13 +315,13 @@ window.addEventListener("message", function (event) {
             startMenu.classList.remove("visible");
             break;
         case "dragStart":
-            dragging = { name: data.app, mode: data.mode, edge: data.edge || "", startRect: { ...apps[data.app].rect } };
+            startDrag(data);
             break;
         case "dragMove":
             if (dragging) dragMove(data.dx, data.dy);
             break;
         case "dragEnd":
-            dragging = null;
+            endWindowDrag();
             break;
     }
 });
@@ -394,3 +524,253 @@ desktopIconsEl.addEventListener("pointerdown", (event) => {
 // re-fit the grid when the browser window changes size
 window.addEventListener("resize", layoutDesktopIcons);
 layoutDesktopIcons();
+
+// ----- Taskbar clock -----
+const clockTime = document.getElementById("clockTime");
+const clockDate = document.getElementById("clockDate");
+
+function updateClock() {
+    const now = new Date();
+    clockTime.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    clockDate.textContent = now.toLocaleDateString([], { month: "numeric", day: "numeric", year: "numeric" });
+    // full date on hover, like Win7's tooltip
+    document.getElementById("clock").title = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+
+updateClock();
+setInterval(updateClock, 10000);
+
+// ----- Show desktop (the strip at the far right) -----
+// first click hides every open window, the next click brings the same ones back
+let hiddenByShowDesktop = [];
+
+document.getElementById("showDesktop").addEventListener("click", function () {
+    startMenu.classList.remove("visible");
+    const showing = Object.keys(apps).filter((name) => apps[name].frame.classList.contains("visible"));
+
+    if (showing.length) {
+        hiddenByShowDesktop = showing;
+        showing.forEach(minimizeApp);
+    } else {
+        hiddenByShowDesktop.filter((name) => apps[name].open).forEach(openApp);
+        hiddenByShowDesktop = [];
+    }
+});
+
+// ----- Opening a specific project -----
+// opens the Projects window straight on one project's page
+function openProject(id) {
+    const app = apps.projects;
+    if (app.open) {
+        app.frame.contentWindow?.postMessage({ type: "showProject", id }, location.origin);
+        openApp("projects");
+    } else {
+        openApp("projects", "#" + encodeURIComponent(id));
+    }
+}
+
+// ----- Start menu: links that open apps, search, closing -----
+
+function closeStartMenu() {
+    startMenu.classList.remove("visible");
+    startSearch.value = "";
+    showSearchResults("");
+}
+
+// anything with data-open="appName" (right-side links, profile picture) opens that app
+for (const el of startMenu.querySelectorAll("[data-open]")) {
+    el.addEventListener("click", (event) => {
+        event.preventDefault();
+        openApp(el.dataset.open);
+        closeStartMenu();
+    });
+}
+
+// normal links in the start menu close it too
+for (const a of startMenu.querySelectorAll("a[target=_blank]")) {
+    a.addEventListener("click", closeStartMenu);
+}
+
+// typing in the search box replaces the program list with results, like Win7
+const startSearch = document.getElementById("startSearch");
+const appList = document.getElementById("appList");
+const searchResults = document.getElementById("searchResults");
+
+function resultItem(icon, name, onOpen) {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.className = "appItem";
+    const img = document.createElement("img");
+    img.className = "appIcon";
+    img.src = icon;
+    img.alt = "";
+    const span = document.createElement("span");
+    span.className = "appName";
+    span.textContent = name;
+    button.append(img, span);
+    button.addEventListener("click", () => {
+        onOpen();
+        closeStartMenu();
+    });
+    li.appendChild(button);
+    return li;
+}
+
+function resultHeader(text, count) {
+    const li = document.createElement("li");
+    li.className = "resultHeader";
+    li.textContent = `${text} (${count})`;
+    return li;
+}
+
+function showSearchResults(query) {
+    const q = query.trim().toLowerCase();
+    appList.hidden = Boolean(q);
+    searchResults.hidden = !q;
+    if (!q) return;
+
+    const hit = (...texts) => texts.some((t) => t && t.toLowerCase().includes(q));
+    const programs = Object.entries(apps).filter(([, app]) => hit(app.title));
+    const projects = PROJECTS.filter((p) => hit(p.name, p.tagline, p.tech.join(" ")));
+    const sites = SITES.filter((s) => hit(s.name, s.description));
+
+    searchResults.replaceChildren();
+    if (programs.length) {
+        searchResults.appendChild(resultHeader("Programs", programs.length));
+        for (const [name, app] of programs) {
+            const icon = app.icon || app.button?.querySelector("img")?.src || "/icons/IE.png";
+            searchResults.appendChild(resultItem(icon, app.title.replace(" - Notepad", ""), () => openApp(name)));
+        }
+    }
+    if (projects.length) {
+        searchResults.appendChild(resultHeader("Projects", projects.length));
+        for (const p of projects) {
+            searchResults.appendChild(resultItem("/icons/folder-projects.png", p.name, () => openProject(p.id)));
+        }
+    }
+    if (sites.length) {
+        searchResults.appendChild(resultHeader("Websites", sites.length));
+        for (const s of sites) {
+            searchResults.appendChild(resultItem("/icons/website.svg", s.name, () => window.open(s.url, "_blank", "noopener,noreferrer")));
+        }
+    }
+    if (!programs.length && !projects.length && !sites.length) {
+        const li = document.createElement("li");
+        li.className = "noResults";
+        li.textContent = "No items match your search.";
+        searchResults.appendChild(li);
+    }
+}
+
+startSearch.addEventListener("input", () => showSearchResults(startSearch.value));
+
+startSearch.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") searchResults.querySelector("button")?.click();
+    if (event.key === "Escape") closeStartMenu();
+});
+
+// opening the start menu puts the cursor in the search box, like Win7
+startMenuButton.addEventListener("click", () => {
+    if (startMenu.classList.contains("visible")) setTimeout(() => startSearch.focus(), 0);
+    else closeStartMenu();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeStartMenu();
+        hideContextMenu();
+    }
+});
+
+// ----- Desktop right-click menu -----
+
+const contextMenu = document.createElement("div");
+contextMenu.className = "contextMenu";
+contextMenu.hidden = true;
+desktop.appendChild(contextMenu);
+
+function showContextMenu(x, y, items) {
+    contextMenu.replaceChildren();
+    for (const item of items) {
+        if (item === "-") {
+            const sep = document.createElement("div");
+            sep.className = "contextSep";
+            contextMenu.appendChild(sep);
+            continue;
+        }
+        const button = document.createElement("button");
+        button.className = "contextItem" + (item.bold ? " bold" : "");
+        button.textContent = item.label;
+        button.disabled = !item.run;
+        if (item.sub) button.classList.add("hasSub");
+        button.addEventListener("click", () => {
+            hideContextMenu();
+            item.run?.();
+        });
+        contextMenu.appendChild(button);
+    }
+    contextMenu.hidden = false;
+    // keep it on screen
+    const w = contextMenu.offsetWidth;
+    const h = contextMenu.offsetHeight;
+    contextMenu.style.left = Math.min(x, window.innerWidth - w - 2) + "px";
+    contextMenu.style.top = Math.min(y, window.innerHeight - TASKBAR_HEIGHT - h - 2) + "px";
+}
+
+function hideContextMenu() {
+    contextMenu.hidden = true;
+}
+
+// Refresh: icons blink like Win7 redrawing the desktop
+function refreshDesktop() {
+    desktopIconsEl.classList.add("refreshing");
+    setTimeout(() => desktopIconsEl.classList.remove("refreshing"), 120);
+}
+
+// Sort by name: put the icons back in a tidy column, alphabetically
+function sortIconsByName() {
+    const m = gridMetrics();
+    const sorted = [...desktopIcons].sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim()));
+    iconCell.clear();
+    sorted.forEach((icon, i) => {
+        const cell = { col: Math.floor(i / m.rows), row: i % m.rows };
+        iconCell.set(icon, cell);
+        const { x, y } = cellToPixels(cell.col, cell.row, m);
+        moveIconTo(icon, x, y);
+    });
+    saveIconPositions();
+}
+
+desktopIconsEl.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    closeStartMenu();
+    const icon = event.target.closest(".desktopIcon");
+
+    if (icon) {
+        selectDesktopIcon(icon);
+        showContextMenu(event.clientX, event.clientY, [
+            { label: "Open", bold: true, run: () => openApp(icon.dataset.app) },
+            "-",
+            { label: "Sort by name", run: sortIconsByName },
+        ]);
+    } else {
+        selectDesktopIcon(null);
+        showContextMenu(event.clientX, event.clientY, [
+            { label: "View", sub: true },
+            { label: "Sort by name", run: sortIconsByName },
+            { label: "Refresh", run: refreshDesktop },
+            "-",
+            { label: "New", sub: true },
+            "-",
+            { label: "Open Command Prompt", run: () => openApp("cmd") },
+            { label: "About this site", run: () => openApp("aboutMe") },
+            "-",
+            { label: "Personalize" },
+        ]);
+    }
+});
+
+// any other click closes the menu
+document.addEventListener("pointerdown", (event) => {
+    if (!contextMenu.hidden && !contextMenu.contains(event.target)) hideContextMenu();
+});
