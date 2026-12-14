@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1c3f66">
+    <title>thesupersupersigma.com</title>
+    <link rel="icon" href="/favicon.ico">
+    <!-- the same styles as the desktop site, then phone-sized overrides -->
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="./mobile.css">
+    <script>
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script>
+        window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+    <script type="module" src="./mobile.js"></script>
+</head>
+<body class="phone">
+    <!-- Phone version of the Windows 7 desktop: same look, apps open full screen, tap instead of double-click -->
+    <div class="windows7">
+        <div class="desktopIcons" id="desktopIcons">
+            <button class="desktopIcon" data-app="projects">
+                <img src="/icons/folder-projects.png" alt="" draggable="false">
+                <span class="desktopLabel">Projects</span>
+            </button>
+            <button class="desktopIcon" data-app="aboutMe">
+                <img src="/icons/notepad.png" alt="" draggable="false">
+                <span class="desktopLabel">About Me.txt</span>
+            </button>
+            <button class="desktopIcon" data-app="internetExplorer">
+                <img src="/icons/IE.png" alt="" draggable="false">
+                <span class="desktopLabel">Internet Explorer</span>
+            </button>
+            <button class="desktopIcon" data-app="mediaPlayer">
+                <img src="/icons/mediaPlayer.png" alt="" draggable="false">
+                <span class="desktopLabel">Windows Media Player</span>
+            </button>
+            <button class="desktopIcon" data-app="cmd">
+                <img src="/icons/cmd.svg" alt="" draggable="false">
+                <span class="desktopLabel">Command Prompt</span>
+            </button>
+        </div>
+
+        <div class="taskbar">
+            <button id="startMenuButton" aria-label="Start"><img src="/taskbar/orb.png" alt="" draggable="false"></button>
+            <div class="buttons" id="taskButtons">
+                <button id="internetExplorerButton" class="taskbarApp" aria-label="Internet Explorer"><img src="/icons/IE.png" class="taskbarIcon" alt=""></button>
+                <button id="mediaPlayerButton" class="taskbarApp" aria-label="Windows Media Player"><img src="/icons/mediaPlayer.png" class="taskbarIcon" alt=""></button>
+            </div>
+            <div class="tray">
+                <div class="clock" id="clock">
+                    <span id="clockTime"></span>
+                    <span id="clockDate"></span>
+                </div>
+            </div>
+            <button class="showDesktop" id="showDesktop" aria-label="Show desktop"></button>
+        </div>
+
+        <div id="startMenu">
+            <div class="appPanel">
+                <ul class="appList searchResults" id="searchResults" hidden></ul>
+                <ul class="appList" id="appList">
+                    <li><button class="appItem" data-open="internetExplorer"><img class="appIcon" src="/icons/IE.png" alt=""><span class="appName">Internet Explorer</span></button></li>
+                    <li><button class="appItem" data-open="mediaPlayer"><img class="appIcon" src="/icons/mediaPlayer.png" alt=""><span class="appName">Windows Media Player</span></button></li>
+                    <li><button class="appItem" data-open="projects"><img class="appIcon" src="/icons/folder-projects.png" alt=""><span class="appName">Projects</span></button></li>
+                    <li><button class="appItem" data-open="aboutMe"><img class="appIcon" src="/icons/notepad.png" alt=""><span class="appName">About Me</span></button></li>
+                    <li><button class="appItem" data-open="cmd"><img class="appIcon" src="/icons/cmd.svg" alt=""><span class="appName">Command Prompt</span></button></li>
+                </ul>
+                <div class="startSearchBar">
+                    <div class="searchBox">
+                        <input type="text" id="startSearch" placeholder="Search programs and files" aria-label="Search programs and files" autocomplete="off" spellcheck="false">
+                        <svg class="searchIcon" viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <line x1="9.8" y1="9.8" x2="14" y2="14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <button class="userPfpFrame" data-open="aboutMe" aria-label="About Me"><img class="userPfp" src="/flower.png" alt=""></button>
+            <nav class="startRight">
+                <a class="rightItem" href="https://github.com/thesupersupersigma" target="_blank" rel="noopener noreferrer">thesupersupersigma</a>
+                <a class="rightItem" href="#" data-open="projects">Documents</a>
+                <a class="rightItem" href="https://media.thesupersupersigma.com/kimBooty.gif" target="_blank" rel="noopener noreferrer">Pictures</a>
+                <a class="rightItem" href="#" data-open="mediaPlayer">Music</a>
+                <div class="rightSep"></div>
+                <a class="rightItem" href="https://rustyac.com" target="_blank" rel="noopener noreferrer">Games</a>
+                <a class="rightItem" href="#" data-open="aboutMe">Computer</a>
+                <div class="rightSep"></div>
+                <a class="rightItem" href="#" data-open="aboutMe">Help and Support</a>
+                <a class="rightItem" href="/" id="desktopSiteLink">Full desktop site</a>
+            </nav>
+            <button class="shutdownButton" id="shutdownButton">Shut down</button>
+        </div>
+
+        <!-- app windows: mobile.js creates one full-screen iframe per app here -->
+    </div>
+</body>
+</html>
