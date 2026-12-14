@@ -1,0 +1,536 @@
+/* Projects, styled as Windows 7 Explorer. Frame comes from ../shared/window.css */
+
+.window button {
+    font: inherit;
+    color: inherit;
+    cursor: default;
+}
+
+/* ---------- Nav row (on the glass) ---------- */
+
+.navRow {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    margin-top: 18px;
+    padding-right: 2px;
+}
+
+.navBtn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #2a74c4;
+    background: radial-gradient(circle at 50% 28%, #7cbcf6 0%, #2a86e0 50%, #1460b8 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+.navBtn svg {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.3;
+}
+
+.navBtn:hover:not(:disabled) {
+    background: radial-gradient(circle at 50% 25%, #a6d6ff 0%, #3a98f0 45%, #1a6fcc 100%);
+}
+
+.navBtn:disabled {
+    border-color: rgba(255, 255, 255, 0.85);
+    background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.05) 100%);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.navBtn:disabled svg {
+    stroke: rgba(255, 255, 255, 0.9);
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
+}
+
+.backBtn { width: 28px; height: 28px; margin-left: 1px; }
+.backBtn svg { width: 16px; height: 16px; }
+.forwardBtn { width: 24px; height: 24px; margin-left: -3px; }
+.forwardBtn svg { width: 13px; height: 13px; }
+
+.addressBar {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 24px;
+    margin-left: 6px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.33);
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+
+.addrIcon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0 2px 0 4px;
+}
+
+.crumbs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.crumb {
+    height: 100%;
+    padding: 0 4px;
+    background: none;
+    border: 1px solid transparent;
+}
+
+.crumb:hover {
+    background: linear-gradient(to bottom, #f5fbff, #dbeefc);
+    border-color: #8fb8e2;
+}
+
+.crumbSep {
+    width: 7px;
+    height: 7px;
+    margin: 0 3px;
+    fill: #222;
+    flex: none;
+}
+
+.addrBtn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.addrBtn svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #4d4d4d;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.addrBtn:hover {
+    background: #e5f1fb;
+    border-color: #7eb4ea;
+}
+
+.searchBox {
+    flex: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 210px;
+    height: 24px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.33);
+}
+
+.searchBox:focus-within {
+    background: #fff;
+    border-color: rgba(51, 120, 190, 0.85);
+}
+
+.searchBox input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 6px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    user-select: text;
+}
+
+.searchBox input::placeholder {
+    color: #6d6d6d;
+    font-style: italic;
+}
+
+.searchIcon {
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    fill: none;
+    stroke: #2a5a8e;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+/* ---------- Command bar ---------- */
+
+.commandBar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding: 0 4px;
+    background: linear-gradient(to bottom, #f5f9fd 0%, #e6eef8 55%, #dce7f5 100%);
+    border-bottom: 1px solid #a0afc3;
+}
+
+.cmdBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: #1e395b;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.cmdBtn:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #f5fbff, #dbeefc);
+    border-color: #8fb8e2;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.cmdBtn:disabled {
+    color: #8a99ad;
+}
+
+.caret {
+    width: 7px;
+    height: 7px;
+    fill: currentColor;
+}
+
+/* ---------- Main ---------- */
+
+.main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.navPane {
+    flex: none;
+    width: 170px;
+    padding: 8px 0;
+    overflow-y: auto;
+    background: #fff;
+    border-right: 1px solid #e3e8ef;
+}
+
+.navGroup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding-left: 10px;
+    font-size: 12px;
+    color: #1e395b;
+}
+
+.navGroup.spaced {
+    margin-top: 14px;
+}
+
+.navGroupIcon {
+    width: 16px;
+    height: 16px;
+    fill: #f2c246;
+    stroke: #b88a12;
+    stroke-width: 0.8;
+}
+
+.navGroup.spaced .navGroupIcon {
+    fill: none;
+    stroke: #5f7899;
+    stroke-width: 1.3;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: calc(100% - 6px);
+    height: 22px;
+    margin: 0 3px;
+    padding: 0 0 0 24px;
+    font-size: 12px;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    white-space: nowrap;
+}
+
+.navItem img {
+    width: 16px;
+    height: 16px;
+}
+
+.navItem:hover {
+    background: linear-gradient(to bottom, #f5fbff, #e3f1fc);
+    border-color: #b8d6f0;
+}
+
+.navItem.selected {
+    background: linear-gradient(to bottom, #eef6fd, #d6eafa);
+    border-color: #92bde4;
+}
+
+/* ---------- Files view (large icons) ---------- */
+
+.content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    background: #fff;
+}
+
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    padding: 10px;
+}
+
+.item {
+    width: 104px;
+    padding: 6px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    text-align: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+.item img {
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+}
+
+.itemName {
+    max-width: 100%;
+    word-break: break-word;
+    line-height: 1.25;
+}
+
+.badge {
+    font-size: 10px;
+    color: #6d7b8d;
+}
+
+.item:hover {
+    background: linear-gradient(to bottom, #f2f8fd, #e5f1fb);
+    border-color: #b8d6f0;
+}
+
+.item.selected {
+    background: linear-gradient(to bottom, #dcebfc, #c1dbfc);
+    border-color: #7da2ce;
+}
+
+.empty {
+    padding: 30px;
+    text-align: center;
+    font-size: 12px;
+    color: #6d7b8d;
+}
+
+/* ---------- Project page (when you open a project) ---------- */
+
+.page {
+    max-width: 640px;
+    padding: 22px 26px 30px;
+    font-size: 13px;
+    color: #1e1e1e;
+    user-select: text;
+}
+
+.pageHead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pageHead img {
+    width: 64px;
+    height: 64px;
+}
+
+.pageTitle {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    color: #1e395b;
+}
+
+.pageTagline {
+    margin: 2px 0 0;
+    color: #4c607a;
+}
+
+.pageDesc {
+    margin: 18px 0 0;
+    line-height: 1.5;
+}
+
+.pageLabel {
+    margin: 18px 0 6px;
+    font-size: 12px;
+    color: #4c607a;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    padding: 2px 9px;
+    font-size: 12px;
+    background: linear-gradient(to bottom, #fbfdff, #e7eef7);
+    border: 1px solid #b6c6da;
+    border-radius: 10px;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Win7 push button */
+.pushBtn {
+    display: inline-block;
+    padding: 4px 16px;
+    font-size: 12px;
+    color: #000;
+    text-decoration: none;
+    background: linear-gradient(to bottom, #f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%);
+    border: 1px solid #707070;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.pushBtn:hover {
+    background: linear-gradient(to bottom, #eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%);
+    border-color: #3c7fb1;
+}
+
+.pushBtn:active {
+    background: linear-gradient(to bottom, #e5f4fc 0%, #c4e5f6 49%, #98d1ef 50%, #68b3db 100%);
+    border-color: #2c628b;
+}
+
+.statusTag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: #7a5b00;
+    background: #fff4c8;
+    border: 1px solid #e6cf7a;
+    border-radius: 9px;
+    vertical-align: middle;
+}
+
+/* ---------- Details pane ---------- */
+
+.detailsPane {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 66px;
+    padding: 0 14px;
+    background: linear-gradient(to bottom, #f1f5fb 0%, #e5ecf6 100%);
+    border-top: 1px solid #bccbdd;
+    font-size: 12px;
+    color: #1e1e1e;
+    overflow: hidden;
+}
+
+.detailsPane img {
+    flex: none;
+    width: 48px;
+    height: 48px;
+}
+
+.detailsName {
+    font-size: 14px;
+    color: #000;
+}
+
+.detailsLine {
+    color: #4c607a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Phone-sized window ---------- */
+
+@media (max-width: 600px) {
+    .navPane {
+        display: none;
+    }
+
+    .searchBox {
+        width: 110px;
+    }
+
+    .commandBar {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .commandBar .cmdBtn:first-child {
+        display: none;
+    }
+
+    .grid {
+        justify-content: space-around;
+        padding: 8px 4px;
+    }
+
+    .item {
+        width: 96px;
+    }
+
+    .page {
+        padding: 16px 14px 24px;
+    }
+
+    .detailsPane {
+        height: 54px;
+    }
+
+    .detailsPane img {
+        width: 36px;
+        height: 36px;
+    }
+}

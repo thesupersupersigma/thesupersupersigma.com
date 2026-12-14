@@ -1,0 +1,156 @@
+/* Notepad (Windows 7). Frame + title bar come from ../shared/window.css */
+
+.window button {
+    font: inherit;
+    color: inherit;
+    cursor: default;
+}
+
+/* ---------- Menu bar ---------- */
+
+.menuBar {
+    flex: none;
+    display: flex;
+    height: 20px;
+    padding: 0 2px;
+    background: linear-gradient(to bottom, #fdfeff 0%, #f1f5fb 100%);
+    border-bottom: 1px solid #dfe5ee;
+}
+
+.menu {
+    position: relative;
+}
+
+.menuTitle {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 12px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+
+.menuTitle:hover,
+.menu.open .menuTitle {
+    background: linear-gradient(to bottom, #f3f8fd, #dcebfc);
+    border-color: #a9c9ef;
+}
+
+.menuList {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    min-width: 190px;
+    padding: 2px;
+    background:
+      linear-gradient(to right, #f1f1f1 0, #f1f1f1 26px, #e2e3e3 26px, #e2e3e3 27px, #ffffff 27px, #ffffff 28px, #fcfcfc 28px);
+    border: 1px solid #979797;
+    box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.menu.open .menuList {
+    display: block;
+}
+
+.menuItem {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    height: 22px;
+    padding: 0 10px 0 32px;
+    align-items: center;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+.menuItem span {
+    color: #444;
+}
+
+.menuItem:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #f2f7fd, #dbeafc);
+    border-color: #aecff7;
+}
+
+.menuItem:disabled {
+    color: #8d8d8d;
+}
+
+.menuItem:disabled span {
+    color: #8d8d8d;
+}
+
+/* check mark for toggles like Word Wrap */
+.menuItem.checked::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 5px;
+    width: 4px;
+    height: 8px;
+    border: solid #1e1e1e;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.menuSep {
+    height: 1px;
+    margin: 3px 2px 3px 30px;
+    background: #e0e0e0;
+    box-shadow: 0 1px 0 #fff;
+}
+
+/* ---------- Text ---------- */
+
+.editor {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 4px;
+    border: none;
+    outline: none;
+    resize: none;
+    font: 13px/1.35 "Lucida Console", Consolas, monospace;   /* Notepad's default font */
+    color: #000;
+    background: #fff;
+    white-space: pre;
+    overflow: auto;
+    user-select: text;
+}
+
+.editor.wrap {
+    white-space: pre-wrap;
+    overflow-x: hidden;
+}
+
+/* ---------- Status bar ---------- */
+
+.statusBar {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    height: 22px;
+    padding: 0 20px;
+    align-items: center;
+    font-size: 12px;
+    background: #f0f0f0;
+    border-top: 1px solid #d7d7d7;
+}
+
+.statusBar[hidden] {
+    display: none;
+}
+
+.statusBar span {
+    padding-left: 10px;
+    border-left: 1px solid #c5c5c5;
+    min-width: 110px;
+}

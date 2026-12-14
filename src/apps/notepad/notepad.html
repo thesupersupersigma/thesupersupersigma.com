@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>About Me.txt - Notepad</title>
+        <link rel="stylesheet" href="../shared/window.css">
+        <link rel="stylesheet" href="./styles.css">
+        <script type="module" src="./script.js"></script>
+    </head>
+    <body data-app="aboutMe">
+        <div class="window">
+
+            <div class="captionButtons">
+                <button class="captionBtn minBtn" aria-label="Minimize">
+                    <svg viewBox="0 0 10 10"><rect x="1.5" y="6" width="7" height="2.5"/></svg>
+                </button>
+                <button class="captionBtn maxBtn" aria-label="Maximize">
+                    <svg class="glyphMax" viewBox="0 0 10 10"><path fill-rule="evenodd" d="M1 1.5h8v7H1z M2.5 4v3h5V4z"/></svg>
+                    <svg class="glyphRestore" viewBox="0 0 10 10"><path fill-rule="evenodd" d="M3 .5h6.5v5.5H8.2V2.6H3z M.5 3.5h6.5v6H.5z M1.9 5.4v2.8h3.7V5.4z"/></svg>
+                </button>
+                <button class="captionBtn closeBtn" aria-label="Close">
+                    <svg viewBox="0 0 10 10">
+                        <path class="xOutline" d="M2 2 8 8 M8 2 2 8"/>
+                        <path class="xFill" d="M2 2 8 8 M8 2 2 8"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="titleBar" data-drag>
+                <img class="titleIcon" src="/icons/notepad.png" alt="">
+                <span class="titleText">About Me.txt - Notepad</span>
+            </div>
+
+            <div class="clientArea">
+                <!-- menu bar -->
+                <nav class="menuBar" id="menuBar">
+                    <div class="menu">
+                        <button class="menuTitle">File</button>
+                        <div class="menuList">
+                            <button class="menuItem" disabled>New<span>Ctrl+N</span></button>
+                            <button class="menuItem" disabled>Open...<span>Ctrl+O</span></button>
+                            <button class="menuItem" disabled>Save<span>Ctrl+S</span></button>
+                            <div class="menuSep"></div>
+                            <button class="menuItem" data-action="exit">Exit</button>
+                        </div>
+                    </div>
+                    <div class="menu">
+                        <button class="menuTitle">Edit</button>
+                        <div class="menuList">
+                            <button class="menuItem" data-action="selectAll">Select All<span>Ctrl+A</span></button>
+                            <button class="menuItem" data-action="timeDate">Time/Date<span>F5</span></button>
+                        </div>
+                    </div>
+                    <div class="menu">
+                        <button class="menuTitle">Format</button>
+                        <div class="menuList">
+                            <button class="menuItem checked" data-action="wordWrap" id="wordWrapItem">Word Wrap</button>
+                        </div>
+                    </div>
+                    <div class="menu">
+                        <button class="menuTitle">View</button>
+                        <div class="menuList">
+                            <button class="menuItem" data-action="statusBar" id="statusBarItem">Status Bar</button>
+                        </div>
+                    </div>
+                    <div class="menu">
+                        <button class="menuTitle">Help</button>
+                        <div class="menuList">
+                            <button class="menuItem" data-action="aboutProjects">View Projects</button>
+                        </div>
+                    </div>
+                </nav>
+
+                <textarea class="editor wrap" id="editor" spellcheck="false" aria-label="About Me.txt"></textarea>
+
+                <div class="statusBar" id="statusBar" hidden>
+                    <span id="caretPos">Ln 1, Col 1</span>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

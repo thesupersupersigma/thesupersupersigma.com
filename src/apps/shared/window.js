@@ -86,7 +86,8 @@ windowEl.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     windowEl.setPointerCapture(event.pointerId); // keep getting moves even outside the iframe
     drag = { x: event.screenX, y: event.screenY };
-    sendToDesktop("dragStart", { mode: mode, edge: edge });
+    // grabX/grabY: where in the window you grabbed it (the desktop uses this for Aero Snap)
+    sendToDesktop("dragStart", { mode: mode, edge: edge, grabX: event.clientX, grabY: event.clientY });
 });
 
 function endDrag(event) {
