@@ -1391,23 +1391,22 @@
         width: auto;
     }
 
+    /* controls take the whole bar; the phone's own buttons handle volume */
     .playerBar {
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: 1fr auto;
         gap: 4px;
         padding: 0 4px;
     }
 
-    .controls {
-        gap: 2px;
-        justify-self: center;
-    }
-
-    .time {
+    .nowPlaying,
+    .time,
+    .volume {
         display: none;
     }
 
-    .volume {
-        width: 44px;
+    .controls {
+        gap: 4px;
+        justify-self: center;
     }
 
     .listPane {
