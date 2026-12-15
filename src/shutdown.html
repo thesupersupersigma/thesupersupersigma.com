@@ -11,8 +11,11 @@
             margin: 0;
         }
         body {
-            /* fallback blue in case the image is slow to load */
-            background: #0a6fd8 url(/shutdown.png) center / cover no-repeat fixed;
+            /* fallback blue in case the image is slow to load.
+               anchored to the bottom so the "Windows 7 Ultimate" logo never
+               gets cropped when the window is wider than 16:9 (e.g. a
+               browser window with the Chromebook shelf/tabs taking height) */
+            background: #0a6fd8 url(/shutdown.png) center bottom / cover no-repeat fixed;
         }
     </style>
     </head>
