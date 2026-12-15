@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html>
     <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jus close the tab</title>
     <link rel="icon" href="/favicon.ico">
     <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
         body {
-            background-image: url(/shutdown.png);
+            /* fallback blue in case the image is slow to load */
+            background: #0a6fd8 url(/shutdown.png) center / cover no-repeat fixed;
         }
     </style>
     </head>
