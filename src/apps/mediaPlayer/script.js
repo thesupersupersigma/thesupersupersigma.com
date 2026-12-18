@@ -913,3 +913,19 @@ $("npBack").addEventListener("click", () => setNowPlaying(false));
 // =====================================================================
 
 navigate({ view: "music" });
+
+// the Computer window double-clicked a song or video on the media server:
+// play it, with the rest of that folder queued after it, and show Now Playing
+window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin) return;
+    const data = event.data;
+    if (data?.type !== "playMedia" || !Array.isArray(data.files)) return;
+
+    const items = data.files
+        .filter((f) => typeof f.url === "string" && f.url.startsWith(CONFIG.baseUrl))
+        .map((f) => makeItem(f.name, f.url, f.size, { album: f.album || "", artist: f.artist || "", cover: f.cover || null }));
+    if (!items.length) return;
+
+    playList(items, Math.min(Math.max(0, data.index | 0), items.length - 1));
+    setNowPlaying(true);
+});

@@ -307,7 +307,7 @@ $("historyBtn").addEventListener("click", (event) => {
 
 const favList = $("favList");
 favList.appendChild(linkRow("/icons/IE.png", "thesupersupersigma on GitHub", PROFILE.github));
-SITES.forEach((s) => favList.appendChild(linkRow("/icons/website.svg", s.description, s.url)));
+SITES.forEach((s) => favList.appendChild(linkRow(s.icon, s.description, s.url)));
 PROJECTS.filter((p) => p.featured).forEach((p) => {
     const site = p.links.find((l) => !/github/i.test(l.label));
     if (site && !SITES.some((s) => s.url.replace(/\/$/, "") === site.url.replace(/\/$/, ""))) {
@@ -355,4 +355,13 @@ for (const p of popups) p.addEventListener("click", (event) => event.stopPropaga
 // Start
 // =====================================================================
 
-createTab(HOME);
+// internetExplorer.html#https%3A%2F%2Frustyac.com starts on that page (desktop shortcuts),
+// otherwise IE opens on its home page
+const startUrl = decodeURIComponent(location.hash.slice(1));
+createTab(/^https:\/\//.test(startUrl) ? startUrl : HOME);
+
+// the desktop opens a shortcut while IE is already running: new tab, like the real thing
+window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin) return;
+    if (event.data?.type === "openUrl" && /^https:\/\//.test(event.data.url)) createTab(event.data.url);
+});

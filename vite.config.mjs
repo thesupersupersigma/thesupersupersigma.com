@@ -23,6 +23,7 @@ export default defineConfig({
                 ieGithub: page("apps/internetExplorer/pages/github.html"),
                 mediaPlayer: page("apps/mediaPlayer/mediaPlayer.html"),
                 projects: page("apps/projects/projects.html"),
+                computer: page("apps/computer/computer.html"),
                 notepad: page("apps/notepad/notepad.html"),
                 cmd: page("apps/cmd/cmd.html"),
                 mobile: page("m/index.html"),

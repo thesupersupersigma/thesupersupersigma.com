@@ -114,7 +114,7 @@ function renderFolder(view) {
 
     if (view === "sites") {
         for (const site of SITES.filter((s) => matches(`${s.name} ${s.description}`))) {
-            grid.appendChild(makeItem(SITE_ICON, site.name, null, { site }));
+            grid.appendChild(makeItem(site.icon || SITE_ICON, site.name, null, { site }));
             count++;
         }
     } else {
@@ -214,7 +214,7 @@ function select(target) {
     githubBtn.disabled = !(p && githubOf(p));
 
     if (p) showDetails(PROJECT_ICON, p.name, [`${p.tech.join(", ")} project${p.status ? ` · ${p.status}` : ""}`, p.tagline]);
-    else if (site) showDetails(SITE_ICON, site.name, ["Website", site.description]);
+    else if (site) showDetails(site.icon || SITE_ICON, site.name, ["Website", site.description]);
     else if (current && !current.project) showFolderDetails(current.view, content.querySelectorAll(".item").length);
 }
 

@@ -1,0 +1,405 @@
+/* Computer: the Explorer look comes from ../projects/styles.css, this adds
+   the drive tiles, the details (list) view, shortcuts and the photo viewer. */
+
+/* ---------- command bar ---------- */
+
+.commands {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.viewBtn {
+    margin-left: auto;
+    padding: 0 6px;
+}
+
+.viewBtn svg {
+    width: 16px;
+    height: 16px;
+    fill: #4f7fbf;
+    stroke: #2d5c96;
+    stroke-width: 0.6;
+}
+
+/* ---------- nav pane: Libraries / Computer headings ---------- */
+
+.navGroupImg {
+    width: 16px;
+    height: 16px;
+}
+
+.navGroupBtn {
+    width: calc(100% - 6px);
+    margin-left: 3px;
+    margin-right: 3px;
+    padding-left: 7px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    text-align: left;
+}
+
+.navGroupBtn:hover {
+    background: linear-gradient(to bottom, #f5fbff, #e3f1fc);
+    border-color: #b8d6f0;
+}
+
+.navGroupBtn.selected {
+    background: linear-gradient(to bottom, #eef6fd, #d6eafa);
+    border-color: #92bde4;
+}
+
+/* ---------- Computer: grouped drive tiles ---------- */
+
+.groups {
+    padding: 8px 12px;
+}
+
+.groupHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 8px;
+    font-size: 13px;
+    color: #1e3287;
+}
+
+/* the thin line after the group name */
+.groupHead::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, #c9d7ea, transparent);
+}
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 250px;
+    padding: 6px 8px;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+.tile img {
+    width: 48px;
+    height: 48px;
+}
+
+.tileName {
+    font-size: 13px;
+    color: #000;
+}
+
+.tileSub {
+    font-size: 12px;
+    color: #6d6d6d;
+}
+
+.tile:hover {
+    background: linear-gradient(to bottom, #f2f8fd, #e5f1fb);
+    border-color: #b8d6f0;
+}
+
+.tile.selected {
+    background: linear-gradient(to bottom, #dcebfc, #c1dbfc);
+    border-color: #7da2ce;
+}
+
+/* ---------- large icons: thumbnails + shortcut arrows ---------- */
+
+.itemIcon {
+    position: relative;
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+.item.thumb .itemIcon,
+.item.thumb img {
+    width: 64px;
+    height: 64px;
+}
+
+.item.thumb img {
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 0 1px #c3c9d1, 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* the little curved arrow Win7 puts on every shortcut */
+.shortcut::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    background: url("/icons/shortcut-arrow.svg") no-repeat center / contain;
+    pointer-events: none;
+}
+
+/* ---------- details view (the list with columns) ---------- */
+
+.detailsView {
+    min-width: 520px;
+    padding-bottom: 6px;
+    font-size: 12px;
+}
+
+.dvRow {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 140px 150px 90px;
+    align-items: center;
+    width: 100%;
+    height: 22px;
+    padding: 0;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+}
+
+.dvHead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 25px;
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.dvHead .dvCell {
+    height: 100%;
+    padding: 0 8px;
+    color: #4c607a;
+    text-align: left;
+    background: none;
+    border: none;
+    border-right: 1px solid #e5e5e5;
+}
+
+.dvHead .dvCell:hover {
+    background: linear-gradient(to bottom, #f5fbff, #e3f1fc);
+}
+
+/* sort arrow on the sorted column, centered at the top like Win7 */
+.dvHead .sortUp,
+.dvHead .sortDown {
+    position: relative;
+}
+
+.dvHead .sortUp::before,
+.dvHead .sortDown::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    margin-left: -4px;
+    border: 4px solid transparent;
+}
+
+.dvHead .sortUp::before { border-bottom-color: #8ea2bb; border-top: 0; }
+.dvHead .sortDown::before { border-top-color: #8ea2bb; border-bottom: 0; }
+
+.dvCell {
+    min-width: 0;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #6d6d6d;
+}
+
+.dv-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #000;
+}
+
+.dv-size {
+    text-align: right;
+}
+
+.dvIcon {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.dvIcon img {
+    width: 16px;
+    height: 16px;
+}
+
+.dvIcon.shortcut::after {
+    width: 9px;
+    height: 9px;
+}
+
+.dvText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dvItem:hover {
+    background: linear-gradient(to bottom, #f2f8fd, #e5f1fb);
+    border-color: #d8e6f5;
+}
+
+.dvItem.selected {
+    background: linear-gradient(to bottom, #dcebfc, #c1dbfc);
+    border-color: #7da2ce;
+}
+
+/* ---------- errors ---------- */
+
+.errorBox {
+    margin: 24px auto;
+    max-width: 380px;
+    padding: 14px 16px 14px 56px;
+    font-size: 12px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d93025'/%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 14px 14px / 30px;
+    border: 1px solid #d9d9d9;
+}
+
+.errorTitle {
+    font-size: 13px;
+    color: #1e3287;
+}
+
+.errorDetail {
+    margin-top: 6px;
+    color: #4d4d4d;
+    word-break: break-word;
+}
+
+/* ---------- details pane: pictures show as thumbnails ---------- */
+
+.detailsPane img {
+    object-fit: contain;
+}
+
+/* ---------- Windows Photo Viewer ---------- */
+
+.photoViewer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+.photoViewer[hidden] {
+    display: none;
+}
+
+.photoTop {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 0 6px 0 12px;
+    font-size: 12px;
+    background: linear-gradient(to bottom, #dbe6f4, #c6d6ec);
+    border-bottom: 1px solid #9fb3cf;
+}
+
+.photoClose {
+    width: 26px;
+    height: 20px;
+    padding: 0;
+    color: #fff;
+    background: linear-gradient(to bottom, #e8a493, #c7432a 50%, #b4301b 51%, #d06a4a);
+    border: 1px solid #6d2c1e;
+    border-radius: 3px;
+}
+
+.photoStage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: #fff;
+}
+
+.photoStage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.photoBar {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    height: 44px;
+    align-items: center;
+    background: linear-gradient(to bottom, #e8eef7, #cfdbec);
+    border-top: 1px solid #9fb3cf;
+}
+
+.photoBtn {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #fff, #d5e2f2);
+    border: 1px solid #8aa3c4;
+}
+
+.photoBtn svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #2d5c96;
+    stroke-width: 2.4;
+}
+
+.photoBtn:disabled {
+    opacity: 0.45;
+}
+
+/* ---------- phone-sized window ---------- */
+
+@media (max-width: 600px) {
+    .detailsView {
+        min-width: 0;
+    }
+
+    .dvRow {
+        grid-template-columns: minmax(0, 1fr) 80px;
+    }
+
+    .dv-date,
+    .dv-type {
+        display: none;
+    }
+
+    .tile {
+        width: 100%;
+    }
+
+    .commandBar .commands .cmdBtn:last-child {
+        display: none;
+    }
+}

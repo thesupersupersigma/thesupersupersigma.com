@@ -42,6 +42,14 @@ const apps = {
         minW: 640,
         minH: 420,
     },
+    computer: {
+        title: "Computer",
+        url: "/apps/computer/computer.html",
+        icon: "/icons/computer.svg",
+        rect: { x: 140, y: 70, w: 860, h: 560 },
+        minW: 520,
+        minH: 340,
+    },
     projects: {
         title: "Projects",
         url: "/apps/projects/projects.html",
@@ -164,6 +172,30 @@ function openApp(name, hash = "") {
     }
     app.frame.classList.add("visible");
     focusApp(name);
+}
+
+// a message for an app's page. If the app isn't open yet, it's sent once the page has loaded.
+function sendToApp(name, message, hash = "") {
+    const app = apps[name];
+    if (app.open) {
+        app.frame.contentWindow?.postMessage(message, location.origin);
+        openApp(name);
+    } else {
+        app.frame.addEventListener("load", () => app.frame.contentWindow?.postMessage(message, location.origin), { once: true });
+        openApp(name, hash);
+    }
+}
+
+// websites open in Internet Explorer: a new tab if it's already open,
+// otherwise IE starts on that page instead of its home page
+function openInIE(url) {
+    const ie = apps.internetExplorer;
+    if (ie.open) {
+        ie.frame.contentWindow?.postMessage({ type: "openUrl", url }, location.origin);
+        openApp("internetExplorer");
+    } else {
+        openApp("internetExplorer", "#" + encodeURIComponent(url));
+    }
 }
 
 function minimizeApp(name) {
@@ -308,6 +340,14 @@ window.addEventListener("message", function (event) {
         case "openProject":
             openProject(data.id);
             break;
+        // Computer opening a website shortcut
+        case "openUrl":
+            if (/^https:\/\//.test(data.url)) openInIE(data.url);
+            break;
+        // Computer playing songs/videos from the media server
+        case "playMedia":
+            sendToApp("mediaPlayer", { type: "playMedia", files: data.files, index: data.index });
+            break;
         case "minimize": minimizeApp(data.app); break;
         case "maximize": toggleMaximize(data.app); break;
         case "focus":
@@ -358,7 +398,32 @@ shutdownButton.addEventListener("click", function () {
 // Where you put them is remembered in this browser (localStorage).
 
 const desktopIconsEl = document.getElementById("desktopIcons");
+// one shortcut per site in data/site.js, after the app icons
+for (const site of SITES) {
+    const button = document.createElement("button");
+    button.className = "desktopIcon shortcut";
+    button.dataset.url = site.url;
+    button.title = `${site.description}\n${site.url.replace(/^https:\/\//, "")}`;
+    const icon = document.createElement("img");
+    icon.src = site.icon;
+    icon.alt = "";
+    icon.draggable = false;
+    const label = document.createElement("span");
+    label.className = "desktopLabel";
+    label.textContent = site.label;
+    button.append(icon, label);
+    desktopIconsEl.appendChild(button);
+}
+
 const desktopIcons = [...desktopIconsEl.querySelectorAll(".desktopIcon")];
+
+// what an icon's spot is saved under: the app name, or the shortcut's address
+const iconKey = (icon) => icon.dataset.app || icon.dataset.url;
+
+function openIcon(icon) {
+    if (icon.dataset.url) openInIE(icon.dataset.url);
+    else if (apps[icon.dataset.app]) openApp(icon.dataset.app);
+}
 const ICON_POSITIONS_KEY = "desktopIconPositions";
 
 const iconCell = new Map();      // icon element -> { col, row }
@@ -432,7 +497,7 @@ function loadIconPositions() {
 
 function saveIconPositions() {
     const data = {};
-    for (const [icon, cell] of iconCell) data[icon.dataset.app] = cell;
+    for (const [icon, cell] of iconCell) data[iconKey(icon)] = cell;
     try {
         localStorage.setItem(ICON_POSITIONS_KEY, JSON.stringify(data));
     } catch {
@@ -448,7 +513,7 @@ function layoutDesktopIcons() {
     iconCell.clear();
 
     for (const icon of desktopIcons) {
-        const wanted = previous.get(icon) || saved[icon.dataset.app];
+        const wanted = previous.get(icon) || saved[iconKey(icon)];
         const cell = wanted ? nearestFreeCell(wanted.col, wanted.row, icon, m) : firstFreeCell(icon, m);
         iconCell.set(icon, cell);
         const { x, y } = cellToPixels(cell.col, cell.row, m);
@@ -506,10 +571,10 @@ for (const icon of desktopIcons) {
 
     // double-click (or Enter) opens the app
     icon.addEventListener("dblclick", () => {
-        if (!justDragged && apps[icon.dataset.app]) openApp(icon.dataset.app);
+        if (!justDragged) openIcon(icon);
     });
     icon.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && apps[icon.dataset.app]) openApp(icon.dataset.app);
+        if (event.key === "Enter") openIcon(icon);
     });
 }
 
@@ -651,7 +716,7 @@ function showSearchResults(query) {
     if (sites.length) {
         searchResults.appendChild(resultHeader("Websites", sites.length));
         for (const s of sites) {
-            searchResults.appendChild(resultItem("/icons/website.svg", s.name, () => window.open(s.url, "_blank", "noopener,noreferrer")));
+            searchResults.appendChild(resultItem(s.icon, s.label, () => openInIE(s.url)));
         }
     }
     if (!programs.length && !projects.length && !sites.length) {
@@ -749,7 +814,8 @@ desktopIconsEl.addEventListener("contextmenu", (event) => {
     if (icon) {
         selectDesktopIcon(icon);
         showContextMenu(event.clientX, event.clientY, [
-            { label: "Open", bold: true, run: () => openApp(icon.dataset.app) },
+            { label: "Open", bold: true, run: () => openIcon(icon) },
+            ...(icon.dataset.url ? [{ label: "Open in new tab", run: () => window.open(icon.dataset.url, "_blank", "noopener,noreferrer") }] : []),
             "-",
             { label: "Sort by name", run: sortIconsByName },
         ]);

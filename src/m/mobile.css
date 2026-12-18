@@ -28,7 +28,7 @@ body.phone {
 }
 
 .phone .desktopIcon {
-    position: static;
+    position: relative;   /* in the grid, not placed by script; relative so the shortcut arrow sits on the icon */
     width: auto;
     transform: none !important;
     font-size: 13px;
@@ -134,4 +134,12 @@ body.phone {
     height: calc(100% - 50px - env(safe-area-inset-bottom)) !important;
     border-radius: 0;
     box-shadow: none;
+}
+
+/* shortcut arrow on the smaller phone icons */
+.phone .desktopIcon.shortcut::after {
+    left: calc(50% - 26px);
+    top: 37px;
+    width: 18px;
+    height: 18px;
 }
