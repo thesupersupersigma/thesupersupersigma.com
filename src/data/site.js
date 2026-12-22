@@ -47,9 +47,9 @@ export const PROJECTS = [
     {
         id: "rustyac",
         name: "rustyAC",
-        tagline: "Assetto Corsa, reverse-engineered and rewritten in Rust",
+        tagline: "Assetto Corsa, rebuilt from scratch in Rust",
         description:
-            "A full rewrite of the racing sim Assetto Corsa in Rust, built by reverse engineering the original game: " +
+            "The racing sim Assetto Corsa, rebuilt from scratch in Rust: " +
             "physics, renderer, sound, AI, multiplayer, HUD and launcher.",
         tech: ["Rust"],
         featured: true,
