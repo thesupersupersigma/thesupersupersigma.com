@@ -1,8 +1,8 @@
 // Phone version of the Windows 7 desktop.
 // Uses the same app pages as the desktop site, but every window opens full screen,
 // one at a time, and icons open with a single tap.
-import { PROJECTS, SITES } from "../data/site.js";
-import { askShutdown } from "../shutdownDialog.js";
+import { PROJECTS, SITES, needsNewTab } from "../data/site.js";
+import { askShutdown, askNewTab } from "../messageBox.js";
 
 const $ = (id) => document.getElementById(id);
 const desktop = document.querySelector(".windows7");
@@ -103,6 +103,7 @@ function sendToApp(name, message, hash = "") {
 
 // website shortcuts open in Internet Explorer (a new tab if it's already open)
 function openInIE(url) {
+    if (needsNewTab(url)) return askNewTab(url);
     const ie = apps.internetExplorer;
     if (ie.open) {
         ie.frame.contentWindow?.postMessage({ type: "openUrl", url }, location.origin);

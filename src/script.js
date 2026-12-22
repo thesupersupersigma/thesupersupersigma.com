@@ -1,5 +1,5 @@
-import { PROJECTS, SITES } from "./data/site.js";
-import { askShutdown } from "./shutdownDialog.js";
+import { PROJECTS, SITES, needsNewTab } from "./data/site.js";
+import { askShutdown, askNewTab } from "./messageBox.js";
 
 const startMenuButton = document.getElementById("startMenuButton");
 const startMenu = document.getElementById("startMenu");
@@ -265,6 +265,7 @@ function sendToApp(name, message, hash = "") {
 // websites open in Internet Explorer: a new tab if it's already open,
 // otherwise IE starts on that page instead of its home page
 function openInIE(url) {
+    if (needsNewTab(url)) return askNewTab(url);
     const ie = apps.internetExplorer;
     if (ie.open) {
         ie.frame.contentWindow?.postMessage({ type: "openUrl", url }, location.origin);

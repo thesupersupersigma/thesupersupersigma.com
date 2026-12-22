@@ -876,6 +876,13 @@ button.userPfpFrame:hover {
     color: #003399;   /* Win7's blue main instruction text */
 }
 
+.win7Dialog .dialogBody p.dialogDetail {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #000;
+}
+
 .win7Dialog .dialogButtons {
     display: flex;
     justify-content: flex-end;

@@ -1,6 +1,6 @@
 // window frame behavior (caption buttons, dragging, resizing) shared by every app
 import { sendToDesktop } from "../shared/window.js";
-import { PROFILE, PROJECTS, SITES } from "../../data/site.js";
+import { PROFILE, PROJECTS, SITES, needsNewTab } from "../../data/site.js";
 
 // =====================================================================
 // Settings
@@ -122,6 +122,9 @@ function load(tab) {
 }
 
 function navigate(tab, url) {
+    // can't be shown in here: the desktop asks about opening a new browser tab instead
+    if (needsNewTab(url)) return sendToDesktop("openUrl", { url });
+
     // going somewhere new drops anything you could have gone "forward" to
     tab.history = tab.history.slice(0, tab.index + 1);
     tab.history.push(url);
