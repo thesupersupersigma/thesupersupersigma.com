@@ -183,9 +183,7 @@ export const SITES = [
     { name: "rustyac.com", label: "rustyAC", url: "https://rustyac.com", icon: "/icons/sites/rustyac.png", description: "rustyAC's website" },
     { name: "1v1.thesupersupersigma.com", label: "rusty1v1LOL", url: "https://1v1.thesupersupersigma.com", icon: "/icons/sites/1v1.svg", description: "rusty1v1LOL, 1v1.LOL rewritten in Rust" },
     { name: "music.thesupersupersigma.com", label: "AMC", url: "https://music.thesupersupersigma.com", icon: "/icons/sites/music.png", description: "AMC, the Apple Music–style player" },
-    { name: "thesupersuperanime.lol", label: "thesupersuperanime", url: "https://thesupersuperanime.lol", icon: "/icons/sites/anime.png", description: "Anime site" },
-    { name: "docs.thesupersuperanime.lol", label: "RECONSUMET docs", url: "https://docs.thesupersuperanime.lol", icon: "/icons/website.png", description: "RECONSUMET.TS API docs" },
-    { name: "git.thesupersupersigma.com", label: "git", url: "https://git.thesupersupersigma.com", icon: "/icons/sites/git.svg", description: "My self-hosted git server (Forgejo)" },
+    // { name: "thesupersuperanime.lol", label: "thesupersuperanime", url: "https://thesupersuperanime.lol", icon: "/icons/sites/anime.png", description: "Anime site" },    { name: "git.thesupersupersigma.com", label: "git", url: "https://git.thesupersupersigma.com", icon: "/icons/sites/git.svg", description: "My self-hosted git server (Forgejo)" },
     { name: "astro.thesupersupersigma.com", label: "Astro", url: "https://astro.thesupersupersigma.com", icon: "/icons/sites/astro.png", description: "Astronomical" },
     { name: "resources.thesupersupersigma.com", label: "resources", url: "https://resources.thesupersupersigma.com", icon: "/icons/sites/resources.svg", description: "A small collection of interactive resources" },
 ];
