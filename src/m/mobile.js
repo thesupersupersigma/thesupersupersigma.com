@@ -15,10 +15,10 @@ const startMenuButton = $("startMenuButton");
 const apps = {
     internetExplorer: { title: "Internet Explorer", url: "/apps/internetExplorer/internetExplorer.html", icon: "/icons/IE.png", button: $("internetExplorerButton") },
     mediaPlayer: { title: "Windows Media Player", url: "/apps/mediaPlayer/mediaPlayer.html", icon: "/icons/mediaPlayer.png", button: $("mediaPlayerButton") },
-    computer: { title: "Computer", url: "/apps/computer/computer.html", icon: "/icons/computer.svg" },
+    computer: { title: "Computer", url: "/apps/computer/computer.html", icon: "/icons/computer.png" },
     projects: { title: "Projects", url: "/apps/projects/projects.html", icon: "/icons/folder-projects.png" },
     aboutMe: { title: "About Me.txt - Notepad", url: "/apps/notepad/notepad.html", icon: "/icons/notepad.png" },
-    cmd: { title: "Command Prompt", url: "/apps/cmd/cmd.html", icon: "/icons/cmd.svg" },
+    cmd: { title: "Command Prompt", url: "/apps/cmd/cmd.html", icon: "/icons/cmd.png" },
 };
 
 let activeApp = null;

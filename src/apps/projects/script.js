@@ -14,7 +14,7 @@ const websiteBtn = $("websiteBtn");
 const githubBtn = $("githubBtn");
 
 const PROJECT_ICON = "/icons/folder-projects.png";
-const SITE_ICON = "/icons/website.svg";
+const SITE_ICON = "/icons/website.png";
 const CRUMB_SEP = '<svg class="crumbSep" viewBox="0 0 8 8"><path d="M2 0l5 4-5 4z"/></svg>';
 
 const VIEW_NAMES = { featured: "Featured", all: "All projects", sites: "Websites" };

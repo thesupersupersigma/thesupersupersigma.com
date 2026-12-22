@@ -145,7 +145,7 @@
     bottom: 0;
     width: 16px;
     height: 16px;
-    background: url("/icons/shortcut-arrow.svg") no-repeat center / contain;
+    background: url("/icons/shortcut-arrow.png") no-repeat center / contain;
     pointer-events: none;
 }
 

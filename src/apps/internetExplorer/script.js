@@ -298,7 +298,7 @@ $("historyBtn").addEventListener("click", (event) => {
         empty.textContent = "No history yet";
         historyPopup.appendChild(empty);
     }
-    list.forEach((url) => historyPopup.appendChild(linkRow("/icons/website.svg", url.replace(/^https?:\/\//, ""), url)));
+    list.forEach((url) => historyPopup.appendChild(linkRow("/icons/website.png", url.replace(/^https?:\/\//, ""), url)));
     historyPopup.style.width = addressBar.offsetWidth + "px";
     togglePopup(historyPopup, addressBar, false);
 });
@@ -311,7 +311,7 @@ SITES.forEach((s) => favList.appendChild(linkRow(s.icon, s.description, s.url)))
 PROJECTS.filter((p) => p.featured).forEach((p) => {
     const site = p.links.find((l) => !/github/i.test(l.label));
     if (site && !SITES.some((s) => s.url.replace(/\/$/, "") === site.url.replace(/\/$/, ""))) {
-        favList.appendChild(linkRow("/icons/website.svg", p.name, site.url));
+        favList.appendChild(linkRow("/icons/website.png", p.name, site.url));
     }
 });
 

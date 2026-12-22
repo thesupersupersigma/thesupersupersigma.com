@@ -45,7 +45,7 @@ const apps = {
     computer: {
         title: "Computer",
         url: "/apps/computer/computer.html",
-        icon: "/icons/computer.svg",
+        icon: "/icons/computer.png",
         rect: { x: 140, y: 70, w: 860, h: 560 },
         minW: 520,
         minH: 340,
@@ -71,7 +71,7 @@ const apps = {
     cmd: {
         title: "Command Prompt",
         url: "/apps/cmd/cmd.html",
-        icon: "/icons/cmd.svg",
+        icon: "/icons/cmd.png",
         startItem: document.getElementById("startCmd"),
         rect: { x: 220, y: 120, w: 760, h: 440 },
         minW: 400,

@@ -59,9 +59,9 @@ const TYPE_NAMES = {
     m3u: "M3U Playlist", m3u8: "M3U8 Playlist", zip: "Compressed (zipped) Folder", txt: "Text Document",
 };
 const ICONS = {
-    folder: "/icons/folder.svg", audio: "/icons/file-audio.svg", video: "/icons/file-video.svg",
-    image: "/icons/file-image.svg", playlist: "/icons/file-playlist.svg", archive: "/icons/file-archive.svg",
-    other: "/icons/file-generic.svg",
+    folder: "/icons/folder.png", audio: "/icons/file-audio.png", video: "/icons/file-video.png",
+    image: "/icons/file-image.png", playlist: "/icons/file-playlist.png", archive: "/icons/file-archive.png",
+    other: "/icons/file-generic.png",
 };
 const COVER_NAMES = ["folder.jpg", "cover.jpg", "front.jpg", "albumartsmall.jpg", "folder.png", "cover.png"];
 
@@ -219,7 +219,7 @@ const matches = (name) => {
 
 function renderComputer() {
     search.placeholder = "Search Computer";
-    setCrumbs([{ label: "Computer", state: { place: "computer" } }], "/icons/computer.svg");
+    setCrumbs([{ label: "Computer", state: { place: "computer" } }], "/icons/computer.png");
     setCommands([
         { label: "Open", needsSelection: true, run: () => openSelected() },
         { label: "Map network drive" },
@@ -232,7 +232,7 @@ function renderComputer() {
         const tile = el("button", "tile");
         const text = el("div", "tileText");
         text.append(el("div", "tileName", DRIVE_NAME), el("div", "tileSub", MEDIA_SERVER.host));
-        tile.append(img("/icons/drive-network.svg"), text);
+        tile.append(img("/icons/drive-network.png"), text);
         wireItem(tile, { drive: true });
         tiles.append(tile);
         wrap.append(tiles);
@@ -245,7 +245,7 @@ function renderComputer() {
 }
 
 function showComputerDetails() {
-    showDetails("/icons/computer.svg", "THESUPERSUPERSIGMA-PC", ["Workgroup: WORKGROUP", `Network drive: ${MEDIA_SERVER.host}`]);
+    showDetails("/icons/computer.png", "THESUPERSUPERSIGMA-PC", ["Workgroup: WORKGROUP", `Network drive: ${MEDIA_SERVER.host}`]);
 }
 
 // ----- Websites (shortcuts) -----
@@ -283,7 +283,7 @@ async function renderDrive(path, fresh, token) {
         { label: DRIVE_NAME, state: { place: "drive", path: "" } },
     ];
     parts.forEach((p, i) => trail.push({ label: p, state: { place: "drive", path: parts.slice(0, i + 1).join("/") + "/" } }));
-    setCrumbs(trail, parts.length ? folderIconFor(path) : "/icons/drive-network.svg");
+    setCrumbs(trail, parts.length ? folderIconFor(path) : "/icons/drive-network.png");
     setCommands([]);
     content.replaceChildren(el("div", "empty", "Working on it..."));
 
@@ -293,7 +293,7 @@ async function renderDrive(path, fresh, token) {
     } catch (err) {
         if (token !== renderToken) return;
         content.replaceChildren(errorBox(`${parts.length ? parts.join("\\") : DRIVE_NAME} is not accessible.`, err.message));
-        showDetails("/icons/drive-network.svg", DRIVE_NAME, ["Disconnected network drive"]);
+        showDetails("/icons/drive-network.png", DRIVE_NAME, ["Disconnected network drive"]);
         return;
     }
     if (token !== renderToken) return;   // you already went somewhere else
@@ -329,10 +329,10 @@ async function renderDrive(path, fresh, token) {
 
 function folderIconFor(path) {
     const lib = Object.keys(LIBRARIES).find((p) => path === p);
-    if (lib === "music/") return "/icons/folder-music.svg";
-    if (lib === "pictures/") return "/icons/folder-pictures.svg";
-    if (lib === "video/") return "/icons/folder-videos.svg";
-    return "/icons/folder.svg";
+    if (lib === "music/") return "/icons/folder-music.png";
+    if (lib === "pictures/") return "/icons/folder-pictures.png";
+    if (lib === "video/") return "/icons/folder-videos.png";
+    return "/icons/folder.png";
 }
 
 function showFolderDetails(path, entries) {
@@ -342,7 +342,7 @@ function showFolderDetails(path, entries) {
     const name = path ? path.split("/").filter(Boolean).pop() : DRIVE_NAME;
     const lines = [[folders && plural(folders, "folder"), files && plural(files, "file")].filter(Boolean).join(", ") || "Empty folder"];
     if (bytes) lines.push(`Files in this folder: ${formatSize(bytes)}`);
-    showDetails(path ? folderIconFor(path) : "/icons/drive-network.svg", name, lines);
+    showDetails(path ? folderIconFor(path) : "/icons/drive-network.png", name, lines);
 }
 
 function errorBox(title, detail) {
@@ -468,7 +468,7 @@ function select(target) {
         else listFolder(current.path).then((entries) => showFolderDetails(current.path, entries)).catch(() => {});
         return;
     }
-    if (target.drive) return showDetails("/icons/drive-network.svg", DRIVE_NAME, ["Network drive", MEDIA_SERVER.host]);
+    if (target.drive) return showDetails("/icons/drive-network.png", DRIVE_NAME, ["Network drive", MEDIA_SERVER.host]);
     if (target.site) return showDetails(target.site.icon, target.site.label, ["Internet Shortcut", target.site.url.replace(/^https:\/\//, "")]);
 
     const e = target.entry;
