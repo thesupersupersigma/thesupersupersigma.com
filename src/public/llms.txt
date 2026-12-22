@@ -1,0 +1,11 @@
+# thesupersupersigma.com
+
+> The personal site of thesupersupersigma, a student who builds and self-hosts web projects, games and Rust rewrites. The site itself is a Windows 7-style desktop with small apps.
+
+## Projects
+
+- [rusty1v1LOL](https://1v1.thesupersupersigma.com/): 1v1.LOL rewritten in Rust, open source
+
+## Elsewhere
+
+- [GitHub](https://github.com/thesupersupersigma)
