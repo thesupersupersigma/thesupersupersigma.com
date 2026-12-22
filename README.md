@@ -10,3 +10,7 @@ Just realised that this readme is ass so ill fix it later
 ## TODO
 
 - Make pages for every tile
+
+---
+
+Thank you to [Visnalize](https://github.com/Visnalize/resources/tree/main/icons/win7) for the icons, and [7.css](https://github.com/khang-nd/7.css) for the scrollbars and button styles.

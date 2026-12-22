@@ -2,6 +2,7 @@
 // Uses the same app pages as the desktop site, but every window opens full screen,
 // one at a time, and icons open with a single tap.
 import { PROJECTS, SITES } from "../data/site.js";
+import { askShutdown } from "../shutdownDialog.js";
 
 const $ = (id) => document.getElementById(id);
 const desktop = document.querySelector(".windows7");
@@ -214,7 +215,8 @@ $("desktopSiteLink").addEventListener("click", () => {
 });
 
 $("shutdownButton").addEventListener("click", () => {
-    if (confirm("Are you sure you want to shut down?")) location.href = "/shutdown";
+    closeStartMenu();
+    askShutdown();
 });
 
 // ----- search (same as the desktop site) -----

@@ -1,4 +1,5 @@
 import { PROJECTS, SITES } from "./data/site.js";
+import { askShutdown } from "./shutdownDialog.js";
 
 const startMenuButton = document.getElementById("startMenuButton");
 const startMenu = document.getElementById("startMenu");
@@ -374,24 +375,10 @@ window.addEventListener("resize", function () {
 });
 
 shutdownButton.addEventListener("click", function () {
-    let shutdown
-    while (shutdown !== "yes" && shutdown !== "no") {
-        ask();
-        if (shutdown === "yes") {
-            console.log("Shutting Down");
-            window.location.replace("/shutdown");
-        } else if (shutdown === "no") {
-            console.log("Shutdown Aborted");
-        } else {
-            ask();
-        }
-    };
-
-    function ask () {
-        shutdown = prompt("Are you sure you want to shutdown?\n \n Type Yes or No");
-        shutdown = shutdown.toLowerCase();
-    }
+    startMenu.classList.remove("visible");
+    askShutdown();
 });
+
 // ----- Desktop icons -----
 // Win7-style: icons sit on a grid (filled top-to-bottom, then the next column),
 // drag one and it snaps to the nearest free spot when dropped, double-click opens it.
@@ -654,6 +641,41 @@ for (const el of startMenu.querySelectorAll("[data-open]")) {
 // normal links in the start menu close it too
 for (const a of startMenu.querySelectorAll("a[target=_blank]")) {
     a.addEventListener("click", closeStartMenu);
+}
+
+// ----- Start menu: the profile picture fades into the icon of the link you're hovering -----
+// keys are the links' text. A link that isn't listed here just keeps the profile picture.
+const START_ICONS = {
+    "thesupersupersigma": "/icons/user-folder.png",
+    "Documents": "/icons/library-documents.png",
+    "Pictures": "/icons/folder-pictures.png",
+    "Music": "/icons/folder-music.png",
+    "Games": "/icons/games.png",
+    "Computer": "/icons/computer.png",
+    "Help and Support": "/icons/help.png",
+};
+
+const startIconStack = document.createElement("div");
+startIconStack.className = "startIconStack";
+startMenu.appendChild(startIconStack);
+
+for (const link of startMenu.querySelectorAll(".rightItem")) {
+    const src = START_ICONS[link.textContent.trim()];
+    if (!src) continue;
+    // one image per link, stacked on top of each other, so moving between links cross-fades
+    const icon = document.createElement("img");
+    icon.src = src;
+    icon.alt = "";
+    startIconStack.appendChild(icon);
+
+    const show = (on) => {
+        icon.classList.toggle("shown", on);
+        startMenu.classList.toggle("showingIcon", Boolean(startIconStack.querySelector(".shown")));
+    };
+    link.addEventListener("mouseenter", () => show(true));
+    link.addEventListener("mouseleave", () => show(false));
+    link.addEventListener("focus", () => { if (link.matches(":focus-visible")) show(true); });
+    link.addEventListener("blur", () => show(false));
 }
 
 // typing in the search box replaces the program list with results, like Win7

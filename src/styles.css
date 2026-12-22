@@ -1,3 +1,5 @@
+@import "./apps/shared/scrollbar.css";
+
 @font-face {
     font-family: Syne;
     src: url(/Syne-2/static/Syne-Regular.ttf);
@@ -820,4 +822,130 @@ button.userPfpFrame:hover {
     height: 20px;
     background: url("/icons/shortcut-arrow.png") no-repeat center / contain;
     pointer-events: none;
+}
+
+/* ---------- Win7 message box (shut down) ---------- */
+
+.win7Dialog {
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    padding: 0 7px 7px;
+    border: 1px solid rgba(0, 0, 0, 0.65);
+    border-radius: 6px;
+    font: 13px "Segoe UI", Tahoma, sans-serif;
+    color: #000;
+    user-select: none;
+    background: linear-gradient(to bottom, rgba(205, 225, 245, 0.72), rgba(172, 200, 232, 0.62));
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 4px 18px 2px rgba(0, 0, 0, 0.55);
+}
+
+.win7Dialog::backdrop {
+    background: transparent;
+}
+
+.win7Dialog .dialogTitle {
+    height: 28px;
+    line-height: 28px;
+    padding: 0 3px;
+    text-shadow: 0 0 8px #fff, 0 0 4px #fff;
+}
+
+.win7Dialog form {
+    border: 1px solid rgba(0, 0, 0, 0.45);
+    background: #fff;
+}
+
+.win7Dialog .dialogBody {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 16px;
+}
+
+.win7Dialog .dialogBody img {
+    width: 48px;
+    height: 48px;
+}
+
+.win7Dialog .dialogBody p {
+    margin: 0;
+    font-size: 15px;
+    color: #003399;   /* Win7's blue main instruction text */
+}
+
+.win7Dialog .dialogButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f0f0f0;
+    border-top: 1px solid #dfdfdf;
+}
+
+/* Win7 push button, colors from 7.css (MIT, see apps/shared/scrollbar.css) */
+.win7Button {
+    min-width: 78px;
+    height: 25px;
+    padding: 0 12px;
+    font: inherit;
+    color: #222;
+    background: linear-gradient(to bottom, #f2f2f2 45%, #ebebeb 45%, #cfcfcf);
+    border: 1px solid #8e8f8f;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.win7Button.default {
+    border-color: #3c7fb1;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), inset 0 0 3px 2px rgba(72, 200, 245, 0.55);
+}
+
+.win7Button:hover {
+    background: linear-gradient(to bottom, #eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+    border-color: #3c7fb1;
+}
+
+.win7Button:active {
+    background: linear-gradient(to bottom, #e5f4fc, #c4e5f6 30% 50%, #98d1ef 50%, #68b3db);
+    border-color: #6d91ab;
+}
+
+.win7Button:focus-visible {
+    outline: 1px dotted #000;
+    outline-offset: -4px;
+}
+
+/* ---------- Start menu: profile picture <-> icon of the hovered link ---------- */
+
+.startIconStack {
+    position: absolute;
+    top: -32px;
+    left: calc(307px + (100% - 314px) / 2 - 38px);   /* same center as .userPfpFrame */
+    width: 76px;
+    height: 76px;
+    pointer-events: none;
+}
+
+.startIconStack img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.startIconStack img.shown {
+    opacity: 1;
+}
+
+#startMenu .userPfpFrame {
+    transition: opacity 0.25s ease;
+}
+
+#startMenu.showingIcon .userPfpFrame {
+    opacity: 0;
 }

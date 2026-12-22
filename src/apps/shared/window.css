@@ -1,3 +1,5 @@
+@import "./scrollbar.css";
+
 /* Shared Win7 window frame for every app (Aero glass + caption buttons).
    Each app page links this first, then its own styles.css. */
 
