@@ -45,6 +45,10 @@
         <!-- Desktop Apps: snap to a grid like Win7 (drag to move, double-click to open).
              data-app must match a name in the apps list in script.js. -->
         <div class="desktopIcons" id="desktopIcons">
+            <button class="desktopIcon" data-app="computer">
+                <img src="/icons/computer.png" alt="" draggable="false">
+                <span class="desktopLabel">Computer</span>
+            </button>
             <button class="desktopIcon" data-app="projects">
                 <img src="/icons/folder-projects.png" alt="" draggable="false">
                 <span class="desktopLabel">Projects</span>
@@ -61,6 +65,7 @@
                 <img src="/icons/mediaPlayer.png" alt="" draggable="false">
                 <span class="desktopLabel">Windows Media Player</span>
             </button>
+            <!-- website shortcuts get added here by script.js, from SITES in data/site.js -->
         </div>
         <!-- Taskbar: drawn in CSS so it stretches to any window size -->
         <div class="taskbar">
@@ -86,7 +91,7 @@
                     <li><button class="appItem" id="startMediaPlayer"><img class="appIcon" src="/icons/mediaPlayer.png" alt="mediaPlayer icon"><span class="appName">Windows Media Player</span></button></li>
                     <li><button class="appItem" id="startProjects"><img class="appIcon" src="/icons/folder-projects.png" alt=""><span class="appName">Projects</span></button></li>
                     <li><button class="appItem" id="startAboutMe"><img class="appIcon" src="/icons/notepad.png" alt=""><span class="appName">About Me</span></button></li>
-                    <li><button class="appItem" id="startCmd"><img class="appIcon" src="/icons/cmd.svg" alt=""><span class="appName">Command Prompt</span></button></li>
+                    <li><button class="appItem" id="startCmd"><img class="appIcon" src="/icons/cmd.png" alt=""><span class="appName">Command Prompt</span></button></li>
                     <!-- <li><button class="appItem" style="--c: #f1c40f"><span class="appIcon"></span><span class="appName">App 3</span></button></li>
                     <li><button class="appItem" style="--c: #2ecc71"><span class="appIcon"></span><span class="appName">App 4</span></button></li>
                     <li><button class="appItem" style="--c: #1abc9c"><span class="appIcon"></span><span class="appName">App 5</span></button></li>
@@ -117,7 +122,7 @@
                 <a class="rightItem" href="#" data-open="mediaPlayer">Music</a>
                 <div class="rightSep"></div>
                 <a class="rightItem" href="https://rustyac.com" target="_blank" rel="noopener noreferrer">Games</a>
-                <a class="rightItem" href="#" data-open="aboutMe">Computer</a>
+                <a class="rightItem" href="#" data-open="computer">Computer</a>
                 <div class="rightSep"></div>
                 <a class="rightItem" href="#" data-open="aboutMe">Help and Support</a>
             </nav>

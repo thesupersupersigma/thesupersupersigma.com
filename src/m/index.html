@@ -34,6 +34,10 @@
     <!-- Phone version of the Windows 7 desktop: same look, apps open full screen, tap instead of double-click -->
     <div class="windows7">
         <div class="desktopIcons" id="desktopIcons">
+            <button class="desktopIcon" data-app="computer">
+                <img src="/icons/computer.png" alt="" draggable="false">
+                <span class="desktopLabel">Computer</span>
+            </button>
             <button class="desktopIcon" data-app="projects">
                 <img src="/icons/folder-projects.png" alt="" draggable="false">
                 <span class="desktopLabel">Projects</span>
@@ -51,7 +55,7 @@
                 <span class="desktopLabel">Windows Media Player</span>
             </button>
             <button class="desktopIcon" data-app="cmd">
-                <img src="/icons/cmd.svg" alt="" draggable="false">
+                <img src="/icons/cmd.png" alt="" draggable="false">
                 <span class="desktopLabel">Command Prompt</span>
             </button>
         </div>
@@ -79,7 +83,7 @@
                     <li><button class="appItem" data-open="mediaPlayer"><img class="appIcon" src="/icons/mediaPlayer.png" alt=""><span class="appName">Windows Media Player</span></button></li>
                     <li><button class="appItem" data-open="projects"><img class="appIcon" src="/icons/folder-projects.png" alt=""><span class="appName">Projects</span></button></li>
                     <li><button class="appItem" data-open="aboutMe"><img class="appIcon" src="/icons/notepad.png" alt=""><span class="appName">About Me</span></button></li>
-                    <li><button class="appItem" data-open="cmd"><img class="appIcon" src="/icons/cmd.svg" alt=""><span class="appName">Command Prompt</span></button></li>
+                    <li><button class="appItem" data-open="cmd"><img class="appIcon" src="/icons/cmd.png" alt=""><span class="appName">Command Prompt</span></button></li>
                 </ul>
                 <div class="startSearchBar">
                     <div class="searchBox">
@@ -99,7 +103,7 @@
                 <a class="rightItem" href="#" data-open="mediaPlayer">Music</a>
                 <div class="rightSep"></div>
                 <a class="rightItem" href="https://rustyac.com" target="_blank" rel="noopener noreferrer">Games</a>
-                <a class="rightItem" href="#" data-open="aboutMe">Computer</a>
+                <a class="rightItem" href="#" data-open="computer">Computer</a>
                 <div class="rightSep"></div>
                 <a class="rightItem" href="#" data-open="aboutMe">Help and Support</a>
                 <a class="rightItem" href="/" id="desktopSiteLink">Full desktop site</a>
