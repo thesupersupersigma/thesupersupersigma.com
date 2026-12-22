@@ -162,14 +162,89 @@ function addTaskbarButton(name) {
     app.temporaryButton = true;
 }
 
+// ----- Window animations (open, close, minimize, restore, maximize) -----
+// The real state (open, visible, maximized) changes right away; these only play on top of it.
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const AERO_EASE = "cubic-bezier(0.1, 0.9, 0.2, 1)";
+
+function stopAnimation(app) {
+    clearTimeout(app.readyTimer);
+    app.onReady = null;
+    app.animation?.cancel();
+    app.animation = null;
+    app.frame.classList.remove("leaving", "waiting");
+}
+
+function animateWindow(app, keyframes, duration, easing, done) {
+    stopAnimation(app);
+    if (reducedMotion.matches) {
+        done?.();
+        return;
+    }
+    const animation = app.frame.animate(keyframes, { duration, easing });
+    app.animation = animation;
+    animation.onfinish = () => {
+        if (app.animation !== animation) return;   // something newer took over
+        app.animation = null;
+        done?.();
+    };
+}
+
+// a window that's going away stays on screen (class "leaving") until its animation ends
+function animateOut(app, keyframes, duration, done) {
+    animateWindow(app, keyframes, duration, "ease-in", () => {
+        app.frame.classList.remove("leaving");
+        done?.();
+    });
+    if (app.animation) app.frame.classList.add("leaving");
+}
+
+const OPEN_FROM = { opacity: 0, transform: "perspective(1200px) rotateX(4deg) scale(0.9)" };
+const SHOWN = { opacity: 1, transform: "none" };
+
+// shrunk down onto its own taskbar button
+function atTaskbarButton(app) {
+    const b = app.button.getBoundingClientRect();
+    const r = app.maximized
+        ? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight - TASKBAR_HEIGHT }
+        : app.rect;
+    const dx = b.left + b.width / 2 - (r.x + r.w / 2);
+    const dy = b.top + b.height / 2 - (r.y + r.h / 2);
+    return { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.15)` };
+}
+
+// after the window's size changed: play it from where it was to where it is now
+function animateFrom(app, old) {
+    stopAnimation(app);
+    const now = app.frame.getBoundingClientRect();
+    if (!now.width || !old.width) return;
+    animateWindow(app, [
+        {
+            transformOrigin: "0 0",
+            transform: `translate(${old.left - now.left}px, ${old.top - now.top}px) scale(${old.width / now.width}, ${old.height / now.height})`,
+        },
+        { transformOrigin: "0 0", transform: "none" },
+    ], 220, AERO_EASE);
+}
+
 // hash: optional "#something" for the app's page (e.g. "#rustyac" opens that project)
 function openApp(name, hash = "") {
     const app = apps[name];
+    const wasVisible = app.frame.classList.contains("visible");
     if (!app.open) {
+        stopAnimation(app);
+        applyRect(app);
         app.frame.src = app.url + hash;
         app.open = true;
         addTaskbarButton(name);
         app.button.classList.add("open");
+        // stay invisible until the page has drawn its window, then play the opening
+        app.frame.classList.add("waiting");
+        app.onReady = () => animateWindow(app, [OPEN_FROM, SHOWN], 260, AERO_EASE);
+        app.readyTimer = setTimeout(() => app.onReady?.(), 700);   // in case the page never says it's ready
+    } else if (!wasVisible) {
+        animateWindow(app, [atTaskbarButton(app), SHOWN], 260, AERO_EASE);
     }
     app.frame.classList.add("visible");
     focusApp(name);
@@ -200,17 +275,23 @@ function openInIE(url) {
 }
 
 function minimizeApp(name) {
-    apps[name].frame.classList.remove("visible");   // hidden, but still running
+    const app = apps[name];
+    if (app.frame.classList.contains("visible")) animateOut(app, [SHOWN, atTaskbarButton(app)], 230);
+    app.frame.classList.remove("visible");   // hidden, but still running
     if (activeApp === name) activeApp = null;
 }
 
 function closeApp(name) {
     const app = apps[name];
-    app.frame.classList.remove("visible");
-    app.frame.src = "about:blank";                   // unloads the app
+    const unload = () => {
+        app.frame.src = "about:blank";       // unloads the app
+        applyRect(app);
+    };
     app.open = false;
     app.maximized = false;
-    applyRect(app);
+    if (app.frame.classList.contains("visible")) animateOut(app, [SHOWN, OPEN_FROM], 170, unload);
+    else unload();
+    app.frame.classList.remove("visible");
     if (app.temporaryButton) {
         app.button.remove();
         app.button = null;
@@ -223,9 +304,11 @@ function closeApp(name) {
 
 function toggleMaximize(name) {
     const app = apps[name];
+    const old = app.frame.getBoundingClientRect();
     app.maximized = !app.maximized;
     applyRect(app);
     sendState(name);
+    animateFrom(app, old);
 }
 
 // taskbar button works like Win7: open -> minimize if in front -> bring to front / restore
@@ -319,8 +402,10 @@ function endWindowDrag() {
         toggleMaximize(dragging.name);
     } else if (dragging.snap) {
         app.snappedFrom = { ...dragging.startRect };
+        const old = app.frame.getBoundingClientRect();
         app.rect = snapRect(dragging.snap);
         applyRect(app);
+        animateFrom(app, old);
     }
     showSnapPreview(null);
     dragging = null;
@@ -333,6 +418,8 @@ window.addEventListener("message", function (event) {
     if (!data || !apps[data.app]) return;
 
     switch (data.action) {
+        // the app's page has drawn its window: play the opening animation
+        case "ready": apps[data.app].onReady?.(); break;
         case "close": closeApp(data.app); break;
         // one app asking to open another (e.g. typing "about" in Command Prompt)
         case "openApp":

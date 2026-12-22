@@ -143,3 +143,17 @@ body.phone {
     width: 18px;
     height: 18px;
 }
+
+/* apps pop open, like the desktop version */
+@media (prefers-reduced-motion: no-preference) {
+    .phone .appFrame.visible {
+        animation: phoneAppIn 0.2s ease-out;
+    }
+}
+
+@keyframes phoneAppIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}

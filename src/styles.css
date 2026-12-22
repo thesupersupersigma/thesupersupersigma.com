@@ -96,7 +96,7 @@ a:visited {
 }
 
 #startMenuButton:hover img {
-    filter: brightness(1.18) drop-shadow(0 0 6px rgba(120, 200, 255, 0.85));
+    filter: brightness(1.12) saturate(1.15);
 }
 
 #startMenuButton:active img {
@@ -569,6 +569,7 @@ img.appIcon {
     height: min(600px, calc(100vh - 130px));
     border: none;
     background: transparent;
+    will-change: transform, opacity;
     border-radius: 6px 6px 4px 4px;   /* same corners as the window inside, so the blur doesn't poke out */
 
     /* Aero glass: blurs the desktop behind the window. Has to live here, because
@@ -948,4 +949,141 @@ button.userPfpFrame:hover {
 
 #startMenu.showingIcon .userPfpFrame {
     opacity: 0;
+}
+
+/* ---------- Animations (windows are animated in script.js) ---------- */
+
+/* playing its close / minimize animation */
+.appFrame.leaving {
+    display: block;
+    pointer-events: none;
+}
+
+/* opened, but its page isn't drawn yet */
+.appFrame.waiting {
+    opacity: 0;
+}
+
+/* start menu fades in and out */
+#startMenu {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease-out, display 0.16s allow-discrete;
+}
+
+#startMenu.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* menus and message boxes fade in */
+.contextMenu {
+    transition: opacity 0.14s ease-out;
+}
+
+.win7Dialog[open] {
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+
+@starting-style {
+    #startMenu.visible {
+        opacity: 0;
+    }
+
+    .contextMenu {
+        opacity: 0;
+    }
+
+    .win7Dialog[open] {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+/* buttons for apps that aren't pinned slide open on the taskbar */
+.taskbarApp {
+    animation: taskbarButtonIn 0.2s ease-out;
+}
+
+@keyframes taskbarButtonIn {
+    from {
+        width: 0;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #startMenu,
+    .contextMenu,
+    .win7Dialog[open],
+    .startIconStack img,
+    #startMenu .userPfpFrame {
+        transition: none;
+    }
+
+    .taskbarApp {
+        animation: none;
+    }
+}
+
+/* hovering the start orb lights up the flag's four colors, each from its own pane.
+   The glow is a layer on top of orb.png (same 51x48 box), so it can fade in and out. */
+#startMenuButton::before,
+#startMenuButton::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+}
+
+/* light spilling out around the orb */
+#startMenuButton::before {
+    top: -4px;
+    width: 62px;
+    height: 60px;
+    margin-left: -31px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 27% 24%, rgba(255, 110, 50, 0.75), transparent 38%),
+      radial-gradient(circle at 76% 26%, rgba(140, 230, 60, 0.7), transparent 38%),
+      radial-gradient(circle at 22% 72%, rgba(60, 170, 255, 0.85), transparent 40%),
+      radial-gradient(circle at 74% 76%, rgba(255, 205, 50, 0.75), transparent 38%);
+    filter: blur(4px);
+}
+
+/* the four panes glowing inside the glass */
+#startMenuButton::after {
+    top: 3px;
+    width: 45px;
+    height: 45px;
+    margin-left: -22.5px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 28%, rgba(255, 70, 10, 0.95), rgba(255, 60, 0, 0.5) 22%, transparent 36%),
+      radial-gradient(circle at 70% 33%, rgba(110, 225, 20, 0.9), rgba(90, 210, 0, 0.42) 22%, transparent 36%),
+      radial-gradient(circle at 29% 58%, rgba(40, 160, 255, 1), rgba(0, 130, 255, 0.55) 22%, transparent 38%),
+      radial-gradient(circle at 61% 68%, rgba(255, 190, 0, 0.95), rgba(255, 170, 0, 0.5) 22%, transparent 36%);
+    mix-blend-mode: screen;
+}
+
+#startMenuButton img {
+    position: relative;   /* above the outer glow, below the inner one */
+}
+
+/* it stays lit while the start menu is open, like Win7 */
+.windows7:has(#startMenu.visible) #startMenuButton::before,
+.windows7:has(#startMenu.visible) #startMenuButton::after {
+    opacity: 1;
+    transition-duration: 0.2s;
+}
+
+/* only with a mouse, so it doesn't stay lit after a tap on phones */
+@media (hover: hover) {
+    #startMenuButton:hover::before,
+    #startMenuButton:hover::after {
+        opacity: 1;
+        transition-duration: 0.2s;
+    }
 }

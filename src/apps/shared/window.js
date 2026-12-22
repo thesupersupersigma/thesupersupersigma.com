@@ -104,3 +104,6 @@ windowEl.addEventListener("pointercancel", endDrag);
 windowEl.addEventListener("dblclick", (event) => {
     if (isDragArea(event.target) && !edgeAt(event)) sendToDesktop("maximize");
 });
+
+// tell the desktop this window is drawn, so it can play the opening animation
+requestAnimationFrame(() => sendToDesktop("ready"));
